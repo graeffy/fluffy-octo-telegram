@@ -44,7 +44,7 @@ body.is-lit #topLights { opacity: 1; }
   display: flex; align-items: center; justify-content: center;
 }
 #cam {
-  position: relative; height: 100%; aspect-ratio: 400 / 620; max-width: 100vw;
+  position: relative; height: 100%; aspect-ratio: 400 / 620; max-width: 100vw; flex: none;
   transition: transform 1.1s cubic-bezier(.65,.05,.25,1), opacity 1.6s ease;
   opacity: 0; transform: scale(.92) translateY(20px); will-change: transform;
 }
@@ -369,8 +369,94 @@ html.standalone, html.standalone body { background: #2a3d72; }
 
 /* ballonnen op de felicitatiepagina */
 .balloons { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.pg-fel > :not(.bg):not(.balloons) { position: relative; z-index: 1; }
+.pg-fel > :not(.bg):not(.balloons):not(.bunting) { position: relative; z-index: 1; }
 .balloon { position: absolute; bottom: -160px; width: calc(58px * var(--s)); animation: balloonUp 9s linear infinite; will-change: transform; }
 .balloon svg { display: block; width: 100%; animation: balloonSway 3.2s ease-in-out infinite alternate; }
 @keyframes balloonUp { from { transform: translateY(0); } to { transform: translateY(calc(-100vh - 320px)); } }
 @keyframes balloonSway { from { transform: translateX(calc(var(--sway) * -1)) rotate(-4deg); } to { transform: translateX(var(--sway)) rotate(4deg); } }
+
+/* ---------- sneeuwbol bij de piek ---------- */
+.pg-globe .bg { background: radial-gradient(90% 60% at 50% 45%, #2e4c8f 0%, #172a57 55%, #070d20 100%); }
+.globe { position: relative; width: min(70vw, 290px); margin: 18px auto 6px; cursor: pointer; --p: 0; transform-origin: 50% 90%; }
+.globe.wobble { animation: wobble .45s ease-in-out; }
+@keyframes wobble { 20% { transform: rotate(-7deg) translateX(-6px); } 50% { transform: rotate(6deg) translateX(5px); } 80% { transform: rotate(-3deg); } }
+.globe-dome { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, rgba(160,200,255,.18), rgba(120,160,230,.08) 60%, rgba(255,255,255,.22) 100%);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), inset 0 -18px 40px rgba(255,255,255,.12), 0 0 calc(30px + 50px * var(--p)) rgba(255,214,120,calc(.15 + .45 * var(--p))); }
+.globe-dome canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+.globe-shine { position: absolute; left: 14%; top: 10%; width: 34%; height: 22%; border-radius: 50%; z-index: 3;
+  background: radial-gradient(ellipse at 40% 40%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%); transform: rotate(-30deg); }
+.globe-q { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 92px; color: rgba(255,255,255,.22); z-index: 1; transition: opacity .8s; }
+.globe-name { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; z-index: 1; opacity: 0; transform: scale(.7); transition: opacity 1s ease .2s, transform 1s cubic-bezier(.3,1.4,.5,1) .2s; text-align: center; padding: 0 12%; }
+.globe-name span { font-family: var(--display); font-size: clamp(34px, 11vw, 46px); color: #ffd56a; line-height: 1; text-shadow: 0 3px 0 #a86b12, 0 0 24px rgba(255,210,110,.6); }
+.globe-name small { font-family: var(--sans); font-size: 15px; color: #fff; opacity: .85; }
+.globe.revealed .globe-q { opacity: 0; }
+.globe.revealed .globe-name { opacity: 1; transform: none; }
+.globe-base { position: relative; width: 76%; height: 46px; margin: -16px auto 0; z-index: 0;
+  background: linear-gradient(180deg, #b3283a, #7c1424); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); border-radius: 6px; }
+.globe-band { position: absolute; left: 4%; right: 4%; top: 16px; height: 8px; background: #e8be5a; border-radius: 4px; }
+.globe-hint { min-height: 22px; font-size: 15px; opacity: .85; margin-top: 8px; }
+
+/* ---------- cadeaus openen: tikken of draaien ---------- */
+.gift-spin { will-change: transform; transform-origin: 50% 80%; }
+.gift-wrap.awake .box.shake, .gift-wrap.spin-mode .box.shake { animation: none; }
+.box .face { opacity: 0; transition: opacity .3s ease; }
+.gift-wrap.awake .box .face { opacity: 1; }
+.gift-wrap.opened .box .face { opacity: 0; }
+.box .eyes { transform-box: fill-box; transform-origin: center; }
+.box .face.blink .eyes { animation: blink .5s ease; }
+@keyframes blink { 0%, 100% { transform: scaleY(1); } 40% { transform: scaleY(.1); } }
+.box .pupil { animation: look 2.6s ease-in-out infinite; }
+@keyframes look { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(-4px, -2px); } 60% { transform: translate(4px, 1px); } }
+.gift-bubble { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%) scale(.6); opacity: 0; z-index: 3; pointer-events: none;
+  background: #fffaf0; color: #3a1b20; font-family: var(--display); font-size: 17px; padding: 10px 16px; border-radius: 18px; white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.gift-bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -8px; border: 8px solid transparent; border-top-color: #fffaf0; border-bottom: 0; }
+.gift-bubble.show { animation: bubble 2.2s ease forwards; }
+@keyframes bubble { 0% { opacity: 0; transform: translate(-50%, -90%) scale(.6); } 12% { opacity: 1; transform: translate(-50%, -100%) scale(1.06); } 20% { transform: translate(-50%, -100%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -112%) scale(1); } }
+.spin-ring { position: absolute; left: 50%; top: 50%; width: min(70vw, 280px); height: min(70vw, 280px); transition: opacity .5s ease; transform: translate(-50%, -50%); pointer-events: none; overflow: visible; }
+.spin-ring .sr-bg { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 3; stroke-dasharray: 2 4; }
+.spin-ring .sr-fg { fill: none; stroke: #ffd56a; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transform: rotate(-90deg); transform-origin: 50% 50%;
+  filter: drop-shadow(0 0 6px rgba(255,214,106,.7)); }
+.spin-mode::before { content: ""; position: absolute; left: 50%; top: 55%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,214,106,.55), rgba(255,214,106,0) 65%); opacity: var(--glow, 0); }
+#page.no-scroll { touch-action: none; overscroll-behavior: none; }
+.camflash { position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: radial-gradient(circle at var(--fx) var(--fy), #fff 0, rgba(255,255,255,.95) 60px, rgba(255,255,255,.55) 200px, rgba(255,255,255,0) 520px);
+  animation: camflash 1.1s ease-out forwards; }
+@keyframes camflash { 0% { opacity: 0; } 6% { opacity: 1; } 18% { opacity: .95; } 100% { opacity: 0; } }
+
+/* ---------- felicitatie: slingers en serpentines ---------- */
+.bunting { position: absolute; left: -4%; right: -4%; top: calc(var(--sat) + 4px); height: 140px; pointer-events: none; z-index: 0; }
+.bunting svg { width: 100%; height: 100%; overflow: visible; }
+.bunting .flag { transform-box: fill-box; transform-origin: 50% 0; animation: flagwave 2.4s ease-in-out infinite alternate; will-change: transform; }
+@keyframes flagwave { 0% { transform: rotate(-9deg) skewX(-4deg); } 100% { transform: rotate(9deg) skewX(4deg); } }
+.bunting .line2 { animation: swing 5s ease-in-out infinite alternate; transform-origin: 50% 0; transform-box: fill-box; }
+@keyframes swing { from { transform: translateY(-2px); } to { transform: translateY(4px); } }
+.streamer { position: absolute; top: -140px; width: 34px; height: 120px; pointer-events: none; animation: streamerFall 8s linear infinite; will-change: transform; }
+.streamer svg { width: 100%; height: 100%; overflow: visible; animation: streamerTwirl 1.6s ease-in-out infinite alternate; }
+@keyframes streamerFall { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(calc(100vh + 300px)) rotate(var(--rot, 120deg)); } }
+@keyframes streamerTwirl { from { transform: scaleX(1) rotate(-6deg); } to { transform: scaleX(-1) rotate(6deg); } }
+
+/* ---------- melding over het hele scherm ---------- */
+#melding { position: absolute; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; text-align: center; color: #fff; padding: calc(var(--sat) + 20px) 28px calc(var(--sab) + 24px); }
+#melding.show { display: flex; animation: melIn .45s cubic-bezier(.3,1.4,.5,1); }
+@keyframes melIn { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
+#melding .mel-bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, #ff4f7a, #c8173f 45%, #4a0619 100%); }
+#melding .mel-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, #ffd56a, rgba(255,213,106,0) 60%); animation: melPulse 1.3s ease-in-out infinite; will-change: opacity; }
+@keyframes melPulse { 0%, 100% { opacity: .1; } 50% { opacity: .55; } }
+#melding .mel-rings { position: absolute; left: 50%; top: 38%; width: 0; height: 0; }
+#melding .mel-rings i { position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; border-radius: 50%; border: 4px solid rgba(255,255,255,.7); animation: melRing 2.1s ease-out infinite; will-change: transform, opacity; }
+#melding .mel-rings i:nth-child(2) { animation-delay: .7s; } #melding .mel-rings i:nth-child(3) { animation-delay: 1.4s; }
+@keyframes melRing { from { transform: scale(.4); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+#melding .mel-body { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+#melding .mel-bell { width: 96px; height: 96px; transform-origin: 50% 8%; animation: bell 1s ease-in-out infinite; will-change: transform; margin-bottom: 18px; }
+@keyframes bell { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(18deg); } 30% { transform: rotate(-16deg); } 45% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 75% { transform: rotate(4deg); } }
+#melding .mel-kop { font-family: var(--display); font-size: 20px; color: #ffd56a; margin: 0; }
+#melding .mel-tekst { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 10.5vw, 52px); line-height: 1.05; margin: 0 0 26px; text-shadow: 0 4px 0 rgba(0,0,0,.18); animation: melText 2.6s ease-in-out infinite; }
+@keyframes melText { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+#melding .mel-knop { width: 100%; max-width: 380px; }
+.spin-mode .gift-spin { transform-origin: 50% 50%; }
+.gift-wrap.opened .spin-ring { opacity: 0; }
+.gift-wrap.spin-mode { margin-top: 34px; }
+.gift-wrap.spin-mode ~ .cadeau-msg { margin-top: 46px; }

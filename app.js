@@ -3,7 +3,7 @@
   "use strict";
   const C = window.CONTENT;
   const N = C.stops.length;
-  const KEY = "kerstboom-v21";
+  const KEY = "kerstboom-v24";
   const NS = "http://www.w3.org/2000/svg";
   const $ = (s, r = document) => r.querySelector(s);
   const body = document.body;
@@ -65,6 +65,10 @@
       <rect x="90" y="78" width="20" height="104" fill="#fbf5ea"/>
       <g class="lid"><rect x="16" y="52" width="168" height="34" rx="8" fill="#c8373d"/><rect x="90" y="52" width="20" height="34" fill="#fbf5ea"/>
       <path d="M100 52c-14-30-48-28-38-6 6 12 38 6 38 6zm0 0c14-30 48-28 38-6-6 12-38 6-38 6z" fill="none" stroke="#fbf5ea" stroke-width="9" stroke-linecap="round"/></g>
+      <g class="face"><g class="eyes"><ellipse cx="62" cy="122" rx="10" ry="12" fill="#fff"/><ellipse cx="138" cy="122" rx="10" ry="12" fill="#fff"/>
+        <circle class="pupil" cx="64" cy="124" r="5" fill="#2a1418"/><circle class="pupil" cx="140" cy="124" r="5" fill="#2a1418"/></g>
+        <path class="mouth" d="M84 150 Q100 162 116 150" fill="none" stroke="#7a1a22" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="46" cy="146" rx="9" ry="5" fill="#ff8fa0" opacity=".6"/><ellipse cx="154" cy="146" rx="9" ry="5" fill="#ff8fa0" opacity=".6"/></g>
     </svg>`;
   const CAR = `<svg class="car" viewBox="0 0 84 40"><path d="M6 28 L10 16 Q14 8 26 8 L52 8 Q60 8 66 16 L76 20 Q80 22 80 28 Z" fill="#e04b54"/><path d="M24 12 L48 12 L54 19 L18 19 Z" fill="#cfe3ff" opacity=".85"/><circle cx="22" cy="30" r="7" fill="#1f2433"/><circle cx="62" cy="30" r="7" fill="#1f2433"/><circle cx="22" cy="30" r="3" fill="#9aa6bd"/><circle cx="62" cy="30" r="3" fill="#9aa6bd"/><rect x="74" y="20" width="6" height="4" rx="2" fill="#ffe9a8"/></svg>`;
 
@@ -250,9 +254,9 @@
       <path d="M186 492 C189 526 186 552 177 568 C168 578 152 582 138 585 C150 588 166 588 180 582 C184 586 190 590 197 590 L203 590 C210 590 216 586 220 582 C234 588 250 588 262 585 C248 582 232 578 223 568 C214 552 211 526 214 492Z" fill="url(#trunkG)"/>
       <path d="M190 500 C192 528 190 548 184 562" stroke="#a48b76" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>
       <path d="M150 586 Q176 578 196 590 Q222 578 254 586" fill="none" stroke="#eef2f4" stroke-width="4" stroke-linecap="round" opacity=".9"/>
-      ${gift(96, 560, 38, 30, "#c9503a", "#f1e6cf")}
-      ${gift(132, 574, 22, 16, "#6f9aa4", "#f1e6cf")}
-      ${gift(266, 566, 32, 26, "#d9a54a", "#8e2f25")}
+      ${giftSvg(96, 560, 38, 30, "#c9503a", "#f1e6cf")}
+      ${giftSvg(132, 574, 22, 16, "#6f9aa4", "#f1e6cf")}
+      ${giftSvg(266, 566, 32, 26, "#d9a54a", "#8e2f25")}
       <path d="M86 590 Q110 584 134 590 Q150 586 160 591 M258 594 Q282 588 304 594" stroke="#f6f3ec" stroke-width="5" fill="none" stroke-linecap="round"/>`;
 
     // de boom: rijen plukken, onderaan beginnen zodat hogere rijen eroverheen hangen
@@ -389,7 +393,7 @@
     new MutationObserver(syncStar).observe(starEl, { attributes: true, attributeFilter: ["class"] });
     syncStar();
   }
-  function gift(x, y, w, h, c, rib) {
+  function giftSvg(x, y, w, h, c, rib) {
     const cx = x + w / 2;
     return `<g>
       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}"/>
@@ -477,7 +481,15 @@
   const ldpr = Math.min(2, devicePixelRatio || 1);
   // zelfde schaal en uitlijning als de boom-svg (die wordt gecentreerd binnen #cam)
   let lk = 1, lox = 0, loy = 0;
+  // de boom krijgt een exacte maat (400 bij 620), zodat alle lagen (boom, lampjes, ster) precies op elkaar liggen
+  function layoutCam() {
+    const st = $("#stage"), sw = st.clientWidth, sh = st.clientHeight;
+    if (!sw || !sh) return;
+    const w = Math.min(sw, (sh * 400) / 620);
+    cam2.style.width = `${w.toFixed(2)}px`; cam2.style.height = `${((w * 620) / 400).toFixed(2)}px`;
+  }
   function sizeLights() {
+    layoutCam();
     const cw = cam2.clientWidth, ch = cam2.clientHeight;
     lightsC.width = Math.round(cw * ldpr); lightsC.height = Math.round(ch * ldpr);
     const k = Math.min(cw / 400, ch / 620);
@@ -492,10 +504,10 @@
     lctx.clearRect(0, 0, lightsC.width, lightsC.height);
     lctx.setTransform(lk, 0, 0, lk, lox, loy);
     const t = now / 1000;
-    lctx.fillStyle = "#2b3547";
+    lctx.fillStyle = "#3a4860"; lctx.globalAlpha = 0.75;
     lctx.beginPath();
-    bulbs.forEach((b) => { if (!b.on) { lctx.moveTo(b.x + 3.3, b.y); lctx.arc(b.x, b.y, 3.3, 0, 6.3); } });
-    lctx.fill();
+    bulbs.forEach((b) => { if (!b.on) { lctx.moveTo(b.x + 2.6, b.y); lctx.arc(b.x, b.y, 2.6, 0, 6.3); } });
+    lctx.fill(); lctx.globalAlpha = 1;
     lctx.globalCompositeOperation = "lighter";
     bulbs.forEach((b) => {
       if (!b.on) return;
@@ -771,7 +783,7 @@
     page.classList.add("show");
     body.classList.add("page-open");
   }
-  function hidePage() { page.classList.remove("show"); body.classList.remove("page-open"); }
+  function hidePage() { page.classList.remove("show"); body.classList.remove("page-open"); setTimeout(() => meldingCheck(), 900); }
 
   function felicitatie() {
     const f = C.felicitatie;
@@ -784,7 +796,23 @@
         <path d="M26 74 L34 74 L32 79 L28 79Z" fill="${c}"/>
         <ellipse cx="19" cy="20" rx="5" ry="9" fill="#fff" opacity=".45" transform="rotate(-25 19 20)"/></svg></div>`;
     }).join("");
-    showPage("pg-fel", `<div class="balloons" aria-hidden="true">${balloons}</div><div class="spacer"></div>
+    // twee wapperende vlaggenlijnen
+    const fcol = ["#ffd23f", "#4fc3f7", "#ff5d8f", "#7ee08a", "#ffffff", "#c7a6ff", "#ff9f45"];
+    const swag = (y0, sag, n, off, cls) => {
+      let f = "";
+      for (let k = 0; k < n; k++) {
+        const t2 = (k + 0.5) / n, x = t2 * 400, y = y0 + 4 * sag * t2 * (1 - t2);
+        f += `<path class="flag" style="animation-delay:${(-(k * 0.37 + off) % 2.4).toFixed(2)}s" d="M${(x - 14).toFixed(1)} ${y.toFixed(1)} L${(x + 14).toFixed(1)} ${(y + 1).toFixed(1)} L${x.toFixed(1)} ${(y + 34).toFixed(1)}Z" fill="${fcol[(k + off * 3) % fcol.length]}"/>`;
+      }
+      return `<g class="${cls}"><path d="M0 ${y0} Q200 ${y0 + 2 * sag} 400 ${y0}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.6"/>${f}</g>`;
+    };
+    const bunting = `<div class="bunting" aria-hidden="true"><svg viewBox="0 0 400 140" preserveAspectRatio="none">${swag(6, 46, 11, 0, "line1")}${swag(-4, 86, 13, 1, "line2")}</svg></div>`;
+    // serpentines die naar beneden dwarrelen
+    const streamers = Array.from({ length: 9 }, (_, j) => {
+      const c = fcol[(j * 2) % fcol.length], d = 6 + ((j * 3) % 5), del = -((j * 1.3) % d);
+      return `<div class="streamer" style="left:${(5 + j * 11) % 96}%;--rot:${(j % 2 ? 1 : -1) * (90 + j * 25)}deg;animation-duration:${d}s;animation-delay:${del.toFixed(1)}s"><svg viewBox="0 0 30 120"><path d="M15 0 C30 12 0 24 15 36 C30 48 0 60 15 72 C30 84 0 96 15 108" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/></svg></div>`;
+    }).join("");
+    showPage("pg-fel", `<div class="balloons" aria-hidden="true">${balloons}${streamers}</div>${bunting}<div class="spacer"></div>
       <p class="pg-kicker in">${esc(C.naam)},</p>
       <p class="big-age in">${C.leeftijd}</p>
       <h1 class="pg-title in">${esc(f.titel)}</h1>
@@ -796,8 +824,148 @@
     sideCannons(); setTimeout(() => party(4), 700); setTimeout(sideCannons, 2600);
   }
 
+  /* ---------------- meldingen over het hele scherm ---------------- */
+  const melEl = document.createElement("div");
+  melEl.id = "melding"; melEl.setAttribute("role", "alertdialog");
+  appEl.appendChild(melEl);
+  let melBusy = false, melRing = 0;
+  function showMelding(m, after, test) {
+    melBusy = true;
+    melEl.innerHTML = `<div class="mel-bg"></div><div class="mel-rings"><i></i><i></i><i></i></div>
+      <div class="mel-body"><svg class="mel-bell" viewBox="0 0 64 64"><path d="M32 6c-10 0-17 8-17 18v10l-5 9h44l-5-9V24c0-10-7-18-17-18z" fill="#ffd56a"/><path d="M26 47a6 6 0 0 0 12 0" fill="#ffd56a"/><circle cx="32" cy="5" r="3" fill="#ffd56a"/><path d="M22 20c1-5 5-8 9-9" stroke="#fff8dc" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      <p class="mel-kop">${esc(m.kop || "")}</p><h2 class="mel-tekst">${esc(m.tekst)}</h2>
+      <button class="btn btn-gold mel-knop">${esc(m.knop || "Oké!")}</button></div>`;
+    void melEl.offsetWidth;
+    melEl.classList.add("show");
+    let n = 0;
+    const ring = () => { chime([1568, 1976, 2349, 1976], 0.09); if (++n < 4) melRing = setTimeout(ring, 1300); };
+    ring();
+    try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {}
+    $(".mel-knop", melEl).addEventListener("click", () => {
+      clearTimeout(melRing);
+      if (!test) { S.meld = S.meld || {}; S.meld[m.id] = true; save(); }
+      const r = $(".mel-knop", melEl).getBoundingClientRect();
+      confetti(r.left + r.width / 2, r.top, 120, 1); chime([784, 988, 1175, 1568], 0.1);
+      melEl.classList.remove("show");
+      setTimeout(() => { melEl.innerHTML = ""; melBusy = false; if (after) after(); else meldingCheck(); }, 450);
+    }, { once: true });
+  }
+  // een melding die bij een moment hoort (bij), meteen tonen als hij er nog niet was
+  function meldingOpen(ev, after) {
+    const m = (C.meldingen || []).find((x) => x.bij === ev && !(S.meld || {})[x.id]);
+    if (!m || melBusy) return false;
+    showMelding(m, after);
+    return true;
+  }
+  // tijdgebonden meldingen: alleen op de dag zelf, en pas als de lampjes aan zijn
+  function meldingCheck() {
+    if (melBusy || !S.lit || body.classList.contains("page-open") || body.classList.contains("finale") || document.hidden) return;
+    if (!isTheDay()) return;
+    const now = nowMin();
+    const m = (C.meldingen || []).find((x) => x.tijd && !(S.meld || {})[x.id] && now >= toMin(x.tijd) && now < toMin(x.tijd) + 240);
+    if (m) showMelding(m);
+  }
+  setInterval(meldingCheck, 15000);
+  setTimeout(meldingCheck, 2500);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(meldingCheck, 700); });
+
+  /* ---------------- sneeuwbol: eerst schudden, dan pas zien waar we eten ---------------- */
+  let globeRun = null;
+  function globePage(i) {
+    const s = C.stops[i], g = C.sneeuwbol || {};
+    showPage("pg-globe", `<div class="spacer"></div>
+      <p class="pg-kicker in">${esc(g.kicker || T("dePiek"))}</p>
+      <h1 class="pg-title in" id="globeTitle">${esc(g.titel || "Schud maar.")}</h1>
+      <p class="pg-text in" id="globeText">${esc(g.tekst || "")}</p>
+      <div class="globe in" id="globe" data-pg="globe-tap">
+        <div class="globe-dome"><canvas id="globeSnow"></canvas>
+          <div class="globe-q">?</div>
+          <div class="globe-name"><span>${esc(s.titel)}</span>${g.onder ? `<small>${esc(g.onder)}</small>` : ""}</div>
+          <div class="globe-shine"></div></div>
+        <div class="globe-base"><div class="globe-band"></div></div>
+      </div>
+      <p class="globe-hint in" id="globeHint">${esc(g.tik || "")}</p>
+      <div class="spacer"></div>
+      <div class="actions in" id="globeAct"><button class="btn btn-gold" data-pg="globe-start" data-i="${i}">${esc(g.knop || "Klaar om te schudden")}</button>
+        ${s.adres ? `<a class="btn btn-ghost" href="${mapsUrl(s.adres)}" target="_blank" rel="noopener">${esc(g.route || "Looproute naar de verrassing")}</a>` : ""}</div>`);
+    page.dataset.globe = i;
+    startGlobe(i);
+  }
+  function startGlobe(i) {
+    if (globeRun) globeRun.stop();
+    const cv = $("#globeSnow"), ctx2 = cv.getContext("2d"), dome = cv.parentElement, globe = $("#globe");
+    const D = 2, R0 = () => dome.clientWidth / 2;
+    let w = 0, flakes = [], energy = 0, done = false, raf = 0, last = null, settleAt = 0;
+    const size = () => { w = dome.clientWidth; cv.width = w * D; cv.height = w * D; };
+    size();
+    const r = R0();
+    for (let k = 0; k < 160; k++) {
+      // de sneeuw ligt eerst onderin de bol
+      const a = Math.PI * (0.15 + Math.random() * 0.7), d = r * (0.55 + Math.random() * 0.4);
+      flakes.push({ x: r + Math.cos(a) * d * 0.9, y: r + Math.sin(a) * d, vx: 0, vy: 0, s: 1 + Math.random() * 2.2 });
+    }
+    function kick(power) {
+      if (done) return;
+      energy = Math.min(100, energy + power);
+      flakes.forEach((f) => { f.vx += (Math.random() - 0.5) * power * 0.9; f.vy -= Math.random() * power * 0.9; });
+      globe.classList.remove("wobble"); void globe.offsetWidth; globe.classList.add("wobble");
+      $("#globeHint").textContent = energy < 100 ? `${C.sneeuwbol?.meer || "Harder!"} ` : "";
+      $("#globe").style.setProperty("--p", energy / 100);
+      if (energy >= 100) finish();
+    }
+    function finish() {
+      done = true; settleAt = performance.now();
+      chime([784, 988, 1175, 1568], 0.12);
+      setTimeout(() => {
+        globe.classList.add("revealed");
+        $("#globeTitle").textContent = C.sneeuwbol?.klaar || "Hier eten we.";
+        $("#globeText").textContent = "";
+        $("#globeHint").textContent = "";
+        party(3); sideCannons();
+        $("#globeAct").innerHTML = `<button class="btn btn-gold" data-pg="globe-done" data-i="${i}">${esc(T("laatZien"))}</button>`;
+      }, 1600);
+    }
+    function step() {
+      const rr = R0();
+      ctx2.setTransform(D, 0, 0, D, 0, 0); ctx2.clearRect(0, 0, w, w);
+      ctx2.fillStyle = "#fff";
+      const calm = done && performance.now() - settleAt > 300;
+      flakes.forEach((f) => {
+        f.vy += calm ? 0.02 : 0.012; f.vx *= 0.975; f.vy *= 0.975; f.x += f.vx; f.y += f.vy;
+        const dx = f.x - rr, dy = f.y - rr, dist = Math.hypot(dx, dy), lim = rr - f.s - 3;
+        if (dist > lim) { f.x = rr + (dx / dist) * lim; f.y = rr + (dy / dist) * lim; f.vx *= -0.3; f.vy *= -0.3; }
+        ctx2.globalAlpha = 0.9; ctx2.beginPath(); ctx2.arc(f.x, f.y, f.s, 0, 6.3); ctx2.fill();
+      });
+      raf = requestAnimationFrame(step);
+    }
+    step();
+    // schudden herkennen
+    function onMotion(e) {
+      const ac = e.accelerationIncludingGravity || e.acceleration;
+      if (!ac) return;
+      if (last) {
+        const d = Math.abs(ac.x - last.x) + Math.abs(ac.y - last.y) + Math.abs(ac.z - last.z);
+        if (d > 14) kick(Math.min(10, d / 4));
+      }
+      last = { x: ac.x || 0, y: ac.y || 0, z: ac.z || 0 };
+    }
+    const listen = () => window.addEventListener("devicemotion", onMotion);
+    globeRun = {
+      kick,
+      enable() {
+        try {
+          if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function") {
+            DeviceMotionEvent.requestPermission().then((r2) => { if (r2 === "granted") listen(); }).catch(() => {});
+          } else listen();
+        } catch (e) {}
+      },
+      stop() { cancelAnimationFrame(raf); window.removeEventListener("devicemotion", onMotion); globeRun = null; },
+    };
+  }
+
   function reveal(i) {
     const s = C.stops[i], piek = s.soort === "piek";
+    if (piek && !S.globeDone && C.sneeuwbol) { globePage(i); return; }
     page.style.setProperty("--c1", s.kleur || "#2d4a7a");
     showPage("pg-reveal", `<div class="spacer"></div>
       <p class="num in">${piek ? esc(T("dePiek")) : `${esc(T("lampje"))} ${i + 1} ${esc(T("van"))} ${N}`}</p>
@@ -829,11 +997,151 @@
     showPage("pg-cadeau", `<div class="spacer"></div>
       <p class="pg-kicker in">${esc(c.kicker || T("cadeautje"))}</p>
       <h1 class="pg-title in">${esc(c.titel)}</h1>
-      <div class="in gift-wrap" data-pg="box" data-i="${i}">${BOX}${c.foto ? `<img class="charm" src="${esc(c.foto)}" alt="">` : ""}${(c.fotos || []).map((f, j, all) => `<img class="charm duo" style="--dx:${(j - (all.length - 1) / 2) * 105}%;--dl:${j * 0.55}s" src="${esc(f)}" alt="">`).join("")}</div>
+      <div class="in gift-wrap ${c.open === "draai" ? "spin-mode" : ""}" data-pg="box" data-i="${i}"><div class="gift-bubble"></div>${c.open === "draai" ? `<svg class="spin-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="sr-bg"/><circle cx="50" cy="50" r="46" class="sr-fg" pathLength="100"/></svg>` : ""}<div class="gift-spin">${BOX}</div>${c.foto ? `<img class="charm" src="${esc(c.foto)}" alt="">` : ""}${(c.fotos || []).map((f, j, all) => `<img class="charm duo" style="--dx:${(j - (all.length - 1) / 2) * 105}%;--dl:${j * 0.55}s" src="${esc(f)}" alt="">`).join("")}</div>
       <p class="cadeau-msg">${esc(c.tekst || "")}</p>
       <div class="spacer"></div>
-      <div class="actions in" id="cadeauAct"><p class="pg-text" style="margin:0 0 6px">${esc(T("tikPakje"))}</p></div>`);
+      <div class="actions in" id="cadeauAct"><p class="pg-text" id="giftHint" style="margin:0 0 6px">${esc(c.uitleg || T("tikPakje"))}</p></div>`);
     chime([659, 784, 988]);
+    gift = { i, c, taps: 0, opened: false, angle: 0, acc: 0, last: null };
+    if (c.open === "draai") startSpin();
+  }
+
+  /* ---------------- cadeaus: eerst wat moeite doen ---------------- */
+  let gift = null;
+  const wrapEl = () => $(".gift-wrap", page);
+  function giftTap() {
+    if (!gift || gift.opened) return;
+    const c = gift.c, need = c.open === "tik" ? c.tikken || 5 : 1;
+    if (c.open === "draai") { bubble(c.uitleg || ""); wiggle(0.6); return; }
+    gift.taps++;
+    if (gift.taps >= need) { hop(true); setTimeout(() => openGift(), 380); return; }
+    const w = wrapEl();
+    w.classList.add("awake");
+    const lines = c.reacties || [];
+    bubble(lines[(gift.taps - 1) % Math.max(1, lines.length)] || "");
+    hop(false);
+    tone(523 + gift.taps * 90, 0.07);
+    const r = w.getBoundingClientRect();
+    confetti(r.left + r.width / 2, r.top + r.height * 0.45, 10 + gift.taps * 6, 0.6);
+  }
+  function bubble(txt) {
+    const b = $(".gift-bubble", page);
+    if (!b || !txt) return;
+    b.textContent = txt;
+    b.classList.remove("show"); void b.offsetWidth; b.classList.add("show");
+  }
+  // springen en pletten, alleen transform: blijft vloeiend
+  function hop(big) {
+    const s = $(".gift-spin", page);
+    if (!s || !s.animate) return;
+    const h = big ? 120 : 50 + gift.taps * 16, rot = (Math.random() < 0.5 ? -1 : 1) * (8 + gift.taps * 4);
+    s.animate([
+      { transform: "translateY(0) scale(1,1) rotate(0deg)" },
+      { transform: "translateY(4px) scale(1.18,.8) rotate(0deg)", offset: 0.14 },
+      { transform: `translateY(-${h}px) scale(.92,1.1) rotate(${rot}deg)`, offset: 0.48 },
+      { transform: "translateY(0) scale(1.14,.84) rotate(0deg)", offset: 0.8 },
+      { transform: "translateY(0) scale(1,1) rotate(0deg)" },
+    ], { duration: big ? 520 : 620, easing: "cubic-bezier(.3,.7,.4,1)" });
+    const face = $(".box .face", page);
+    if (face) { face.classList.remove("blink"); void face.getBBox(); face.classList.add("blink"); }
+  }
+  function wiggle(k) {
+    const s = $(".gift-spin", page);
+    if (s && s.animate) s.animate([{ transform: "rotate(0)" }, { transform: `rotate(${-8 * k}deg)` }, { transform: `rotate(${8 * k}deg)` }, { transform: "rotate(0)" }], { duration: 380 });
+  }
+  // rondjes draaien om het pakje
+  function startSpin() {
+    const w = wrapEl(), spinner = $(".gift-spin", page), fg = $(".sr-fg", page);
+    page.classList.add("no-scroll");
+    const need = (gift.c.rondjes || 3) * Math.PI * 2;
+    let raf = 0, shown = 0, target = 0;
+    const center = () => { const r = w.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.5 }; };
+    const onDown = (e) => {
+      if (!gift || gift.opened || e.target.closest("button, a")) return;
+      const c0 = center(); gift.last = Math.atan2(e.clientY - c0.y, e.clientX - c0.x);
+      try { page.setPointerCapture(e.pointerId); } catch (er) {}
+    };
+    const onMove = (e) => {
+      if (!gift || gift.opened || gift.last === null) return;
+      const c0 = center(), a1 = Math.atan2(e.clientY - c0.y, e.clientX - c0.x);
+      let d = a1 - gift.last;
+      if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
+      gift.last = a1;
+      if (Math.hypot(e.clientX - c0.x, e.clientY - c0.y) < 30) return;
+      gift.acc += d;
+      target = gift.acc;
+      if (Math.random() < 0.35) sparks.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2, r: 1.2 + Math.random(), c: ["#ffd36e", "#ff8fb4", "#8fe6d3"][Math.floor(Math.random() * 3)], life: 26, fade: 26, t: 0, g: 0.02 });
+      const p = Math.min(1, Math.abs(gift.acc) / need);
+      if (p > 0.66 && !gift.bijna) { gift.bijna = true; bubble(gift.c.bijna || ""); }
+      if (p >= 1) { gift.last = null; finishSpin(); }
+    };
+    const onUp = () => { if (gift) gift.last = null; };
+    // soepel bijdraaien in plaats van schokkerig volgen
+    const tick = () => {
+      shown += (target - shown) * 0.18;
+      const p = Math.min(1, Math.abs(shown) / need);
+      spinner.style.transform = `rotate(${(shown * 180) / Math.PI * 0.5}deg)`;
+      if (fg) fg.style.strokeDashoffset = `${100 - p * 100}`;
+      w.style.setProperty("--glow", p.toFixed(3));
+      if (!gift || !gift.opened) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    page.addEventListener("pointerdown", onDown);
+    page.addEventListener("pointermove", onMove);
+    page.addEventListener("pointerup", onUp);
+    page.addEventListener("pointercancel", onUp);
+    gift.cleanup = () => {
+      cancelAnimationFrame(raf); page.classList.remove("no-scroll");
+      page.removeEventListener("pointerdown", onDown); page.removeEventListener("pointermove", onMove);
+      page.removeEventListener("pointerup", onUp); page.removeEventListener("pointercancel", onUp);
+    };
+    function finishSpin() {
+      const sp = spinner;
+      tone(1175, 0.08);
+      sp.style.transition = "transform .6s cubic-bezier(.3,1.4,.5,1)"; sp.style.transform = "rotate(0deg)";
+      setTimeout(() => openGift(), 450);
+    }
+  }
+  function openGift() {
+    if (!gift || gift.opened) return;
+    gift.opened = true;
+    if (gift.cleanup) gift.cleanup();
+    const { i, c } = gift, t = wrapEl(), box = $(".box", t);
+    box.classList.remove("shake"); box.classList.add("open"); t.classList.add("opened");
+    const charms = [...t.querySelectorAll(".charm")], charm = charms.length > 0;
+    const wacht = charm ? 2200 + (charms.length - 1) * 550 : 0;
+    if (charm) { charms.forEach((x) => x.classList.add("fly")); setTimeout(() => box.classList.add("gone"), 350); }
+    if (c.flits && charm) setTimeout(() => camFlash(charms[0]), wacht - 150);
+    setTimeout(() => $(".cadeau-msg", page).classList.add("show"), wacht + (c.flits ? 450 : 0));
+    const r = box.getBoundingClientRect();
+    confetti(r.left + r.width / 2, r.top + r.height * 0.3, 160, 1.2); chime([784, 988, 1175, 1568, 1976], 0.08);
+    if (i >= 0) { S.cadeau[C.stops[i].id] = true; save(); }
+    $("#cadeauAct").innerHTML = "";
+    setTimeout(() => { $("#cadeauAct").innerHTML = `<button class="btn btn-gold" data-pg="cadeau-door" data-i="${i}">${i === -1 ? "Naar je boom" : i === -2 ? esc(C.eindCadeau.knop || "Sluiten") : "Door!"}</button>`; }, (wacht ? wacht + 100 : 0) + (c.flits ? 500 : 0));
+  }
+  // de camera flitst
+  function camFlash(img) {
+    const f = document.createElement("div"); f.className = "camflash";
+    const r = img.getBoundingClientRect(), pr = page.getBoundingClientRect();
+    f.style.setProperty("--fx", `${r.left - pr.left + r.width * 0.54}px`);
+    f.style.setProperty("--fy", `${r.top - pr.top + r.height * 0.6}px`);
+    page.appendChild(f);
+    shutter();
+    setTimeout(() => f.remove(), 1200);
+  }
+  const tone = (f, v = 0.06) => chime([f], v);
+  function shutter() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = audio.currentTime;
+      [0, 0.07].forEach((dt) => {
+        const len = audio.sampleRate * 0.05, buf = audio.createBuffer(1, len, audio.sampleRate), d = buf.getChannelData(0);
+        for (let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 4);
+        const src = audio.createBufferSource(), fl = audio.createBiquadFilter(), g = audio.createGain();
+        fl.type = "highpass"; fl.frequency.value = 1800; g.gain.value = 0.35;
+        src.buffer = buf; src.connect(fl).connect(g).connect(audio.destination); src.start(t0 + dt);
+      });
+    } catch (e) {}
   }
 
   function proostPage() {
@@ -955,22 +1263,17 @@
     if (!t) return;
     const k = t.dataset.pg, i = +t.dataset.i;
     if (k === "fel") { if (C.startCadeau && !S.startCadeau) { cadeauPage(-1); } else { hidePage(); body.classList.add("is-tree"); setTimeout(openUitleg, 500); } }
+    if (k === "globe-start") {
+      if (globeRun) { globeRun.enable(); globeRun.kick(4); }
+      const g = C.sneeuwbol || {};
+      $("#globeAct").innerHTML = "";
+      $("#globeHint").textContent = g.schud || "Schudden maar!";
+    }
+    if (k === "globe-tap") { if (globeRun) globeRun.kick(9); }
+    if (k === "globe-done") { if (globeRun) globeRun.stop(); S.globeDone = true; S.revealed[C.stops[i].id] = true; save(); hidePage(); setTimeout(() => openStop(i), 250); }
     if (k === "reveal") { S.revealed[C.stops[i].id] = true; save(); hidePage(); setTimeout(() => openStop(i), 250); }
     if (k === "reis") { hidePage(); advance(0); }
-    if (k === "box") {
-      const box = $(".box", t);
-      if (box.classList.contains("open")) return;
-      box.classList.remove("shake"); box.classList.add("open");
-      const charms = [...t.querySelectorAll(".charm")], charm = charms.length > 0;
-      const wacht = charm ? 2200 + (charms.length - 1) * 550 : 0;
-      setTimeout(() => $(".cadeau-msg", page).classList.add("show"), wacht);
-      if (charm) { charms.forEach((c) => c.classList.add("fly")); setTimeout(() => box.classList.add("gone"), 350); }
-      const r = box.getBoundingClientRect();
-      confetti(r.left + r.width / 2, r.top + r.height * 0.3, 160, 1.2); chime([784, 988, 1175, 1568, 1976], 0.08);
-      if (i >= 0) { S.cadeau[C.stops[i].id] = true; save(); }
-      $("#cadeauAct").innerHTML = "";
-      setTimeout(() => { $("#cadeauAct").innerHTML = `<button class="btn btn-gold" data-pg="cadeau-door" data-i="${i}">${i === -1 ? "Naar je boom" : i === -2 ? esc(C.eindCadeau.knop || "Sluiten") : "Door!"}</button>`; }, wacht ? wacht + 100 : 0);
-    }
+    if (k === "box") giftTap();
     if (k === "cadeau-door") {
       if (i === -2) { hidePage(); }
       else if (i < 0) { S.startCadeau = true; save(); hidePage(); body.classList.add("is-tree"); setTimeout(openUitleg, 500); }
@@ -1129,6 +1432,7 @@
       <div style="height:16px"></div><button class="btn btn-gold" data-act="maker-apply">Toepassen</button>
       <button class="btn btn-ghost" data-act="maker-fel">Toon felicitatie</button>
       <button class="btn btn-ghost" data-act="maker-nacht">Toon welterusten</button>
+      <button class="btn btn-ghost" data-act="maker-melding">Test meldingen</button>
       <button class="btn btn-ghost" data-act="credits">Fotocredits</button>
       <button class="btn btn-ghost" data-act="maker-reset">Alles wissen</button></div>`, { kleur: "#1d2236" });
   }
@@ -1152,9 +1456,10 @@
     if (a === "credits") openCredits();
     if (a === "toetje") openToetje();
     if (a === "kamer") { closeSheet(); setTimeout(kamerPage, 400); }
-    if (a === "maker-apply") { S.done = Math.max(0, Math.min(N, +$("#mkStep").value)); S.naarKamer = false; S.nacht = false; S.toetje = false; save(); closeSheet(); render(); }
+    if (a === "maker-apply") { S.done = Math.max(0, Math.min(N, +$("#mkStep").value)); S.naarKamer = false; S.nacht = false; S.toetje = false; S.globeDone = false; if (S.revealed) delete S.revealed[C.stops[N - 1].id]; save(); closeSheet(); render(); }
     if (a === "maker-fel") { S.startCadeau = false; save(); closeSheet(); setTimeout(felicitatie, 300); }
     if (a === "maker-nacht") { closeSheet(); setTimeout(welterusten, 300); }
+    if (a === "maker-melding") { closeSheet(); let k = 0; const next = () => { const m = (C.meldingen || [])[k++]; if (m) showMelding(m, next, true); }; setTimeout(next, 400); }
     if (a === "maker-reset") {
       if (act.dataset.sure) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
       else { act.dataset.sure = "1"; act.textContent = T("zekerWeten"); }
@@ -1165,6 +1470,7 @@
     if (i !== S.done) return;
     const s = C.stops[i];
     closeSheet();
+    if (i === N - 2) setTimeout(() => meldingOpen("naarDiner"), 2600);
     if (s.cadeau && !S.cadeau[s.id]) setTimeout(() => cadeauPage(i), 350);
     else advance(i);
   }
@@ -1228,7 +1534,7 @@
     if (longFired) { longFired = false; return; }
     const i = +g.dataset.i, s = C.stops[i];
     if (i <= S.done) {
-      if (i === S.done && s.soort !== "start" && !S.revealed[s.id]) reveal(i);
+      if (i === S.done && s.soort !== "start" && !S.revealed[s.id]) { if (i === 1 && meldingOpen("aankomst", () => reveal(i))) return; reveal(i); }
       else openStop(i);
       return;
     }
@@ -1265,7 +1571,9 @@
   });
 
   /* ---------------- boot ---------------- */
-  buildTree(); buildTopLights(); buildScenery(); sizeCanvases(); requestAnimationFrame(loop); render();
+  layoutCam(); buildTree(); buildTopLights(); buildScenery(); sizeCanvases(); requestAnimationFrame(loop); render();
+  // past de schermmaat zich later nog aan (iPhone, draaien, lettertypes), dan schuift alles als één geheel mee
+  if (window.ResizeObserver) { let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(sizeLights, 60); }).observe($("#stage")); }
   if (S.lit) {
     body.classList.remove("is-dark"); body.classList.add("is-lit");
     $("#toggleWrap").classList.add("gone");

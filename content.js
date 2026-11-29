@@ -74,7 +74,15 @@ window.CONTENT = {
   spotifyZelf: { titel: "Zelf kiezen in Spotify", url: "https://open.spotify.com/" },
 
   // Eerste cadeau: in de auto, direct na de felicitatie
-  startCadeau: { titel: "Eerst dit nog.", foto: "charmera.png", tekst: "Voor alle leuke foto's vandaag, en alle andere dagen <3" },
+  startCadeau: {
+    titel: "Eerst dit nog.",
+    foto: "charmera.png",
+    tekst: "Voor alle leuke foto's vandaag, en alle andere dagen <3",
+    flits: true,                       // de camera flitst als hij geland is
+    open: "tik", tikken: 5,            // pas open na 5 keer tikken
+    uitleg: "Tik op het pakje.",
+    reacties: ["Hé! Ik sliep.", "Hihi, dat kietelt.", "Ik ga echt niet zomaar open.", "Nou vooruit. Nog één keer."],
+  },
 
 
   opReis: {
@@ -90,6 +98,30 @@ window.CONTENT = {
     "Schudden mag. Openen nog niet.",
     "Goed geprobeerd.",
     "Die is voor straks.",
+  ],
+
+  // Sneeuwbol bij de piek: eerst schudden, dan zie je waar we eten
+  sneeuwbol: {
+    kicker: "De piek",
+    titel: "Schud maar.",
+    tekst: "Waar eten we vanavond? Schud je telefoon en laat het sneeuwen.",
+    knop: "Klaar om te schudden",
+    schud: "Schudden maar!",
+    tik: "Lukt schudden niet? Tik dan een paar keer op de bol.",
+    meer: "Nog harder!",
+    klaar: "Hier eten we.",
+    onder: "Belgisch Viertel, 18:30",
+    route: "Looproute naar de verrassing",   // gaat naar coördinaten, de naam staat er niet in
+  },
+
+  // Meldingen die over het hele scherm verschijnen. Ze komen bij een moment in de app (bij)
+  // of vanaf een tijdstip (tijd, uu:mm). Zet voor elke melding met een tijd een wekker op haar
+  // iPhone op hetzelfde tijdstip, met een neutraal label zoals "Kerstboom".
+  meldingen: [
+    { id: "aankomst", kop: "Ding dong!", tekst: "Tijd voor glühwein en kerstmarkten!", knop: "Kom maar op", bij: "aankomst", tijd: "12:40" },
+    { id: "gluhwein", kop: "Even checken...", tekst: "Is het alweer tijd voor glühwein?", knop: "Altijd", tijd: "14:52" },
+    { id: "liefie", kop: "Psst.", tekst: "Ik hou van jou liefie :)", knop: "Ik ook van jou", tijd: "16:07" },
+    { id: "vanavond", kop: "Op weg...", tekst: "Ik kan niet wachten op vanavond.", knop: "Ik ook niet", bij: "naarDiner", tijd: "18:12" },
   ],
 
   welterusten: {
@@ -256,17 +288,21 @@ window.CONTENT = {
         titel: "Nog eentje.",
         tekst: "Voor vanavond.",
         fotos: ["oorbel-l.png", "oorbel-r.png"],
+        open: "draai", rondjes: 3,     // pas open na 3 rondjes met je vinger om het pakje
+        uitleg: "Draai met je vinger rondjes om het pakje.",
+        bijna: "Nog een rondje...",
       },
     },
     {
       id: "diner",
       soort: "piek",
       titel: "Bar Brio",
-      teaser: "De piek.",
+      teaser: "Vanavond eten we hier.",
       plaag: "Helemaal bovenin...",
       tekst: "Diner in het Belgisch Viertel, half zeven. Vanavond proosten we op jou.",
-      adres: "Bar Brio, Brüsseler Straße 68, 50674 Köln",
-      lat: 50.9369, lng: 6.9341,
+      // geen adres: de route gaat naar coördinaten op de Brüsseler Platz, zo staat de naam nergens in Google Maps
+      adres: "50.93835,6.93420",
+      lat: 50.93835, lng: 6.93420,
       foto: "kb-brio.jpg",
       fokus: "50% 40%",
       kleur: "#f2b705",
