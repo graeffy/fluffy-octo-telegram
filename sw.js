@@ -1,5 +1,5 @@
 /* Kerstboom service worker: alles bewaren zodat de app ook zonder bereik werkt */
-const VERSIE = "kerstboom-v26";
+const VERSIE = "kerstboom-v27";
 const FILES = [
   "./",
   "index.html",

@@ -3,7 +3,7 @@
   "use strict";
   const C = window.CONTENT;
   const N = C.stops.length;
-  const KEY = "kerstboom-v26";
+  const KEY = "kerstboom-v27";
   const NS = "http://www.w3.org/2000/svg";
   const $ = (s, r = document) => r.querySelector(s);
   const body = document.body;
@@ -826,7 +826,7 @@
   // onthoud wanneer ze voor het laatst iets aanraakte, zodat een melding nooit door een tik heen komt
   ["pointerdown", "touchstart"].forEach((ev) => window.addEventListener(ev, () => { lastTouch = performance.now(); }, { passive: true, capture: true }));
   function showMelding(m, after, test) {
-    melBusy = true;
+    melBusy = true; body.classList.add("mel-open");
     melEl.innerHTML = `<div class="mel-bg"></div><div class="mel-stars"></div>
       <div class="mel-body"><div class="mel-rings"><i></i><i></i></div><svg class="mel-bell" viewBox="0 0 64 64"><path d="M32 6c-10 0-17 8-17 18v10l-5 9h44l-5-9V24c0-10-7-18-17-18z" fill="#ffd56a"/><path d="M26 47a6 6 0 0 0 12 0" fill="#ffd56a"/><circle cx="32" cy="5" r="3" fill="#ffd56a"/><path d="M22 20c1-5 5-8 9-9" stroke="#fff8dc" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
       <p class="mel-kop">${esc(m.kop || "")}</p><h2 class="mel-tekst">${esc(m.tekst)}</h2>
@@ -843,14 +843,14 @@
       const r = $(".mel-knop", melEl).getBoundingClientRect();
       confetti(r.left + r.width / 2, r.top, 120, 1); chime([784, 988, 1175, 1568], 0.1);
       melEl.classList.remove("show");
-      setTimeout(() => { melEl.innerHTML = ""; melBusy = false; if (after) after(); else meldingCheck(); }, 450);
+      setTimeout(() => { melEl.innerHTML = ""; melBusy = false; body.classList.remove("mel-open"); if (after) after(); else meldingCheck(); }, 450);
     }, { once: true });
   }
   // een melding die bij een moment hoort (bij), meteen tonen als hij er nog niet was
-  function meldingOpen(ev, after) {
+  function meldingOpen(ev, after, direct) {
     const m = (C.meldingen || []).find((x) => x.bij === ev && !(S.meld || {})[x.id]);
     if (!m || melBusy) return false;
-    if (body.classList.contains("page-open") || body.classList.contains("sheet-open")) { setTimeout(() => meldingOpen(ev, after), 1500); return true; }
+    if (!direct && (body.classList.contains("page-open") || body.classList.contains("sheet-open"))) { setTimeout(() => meldingOpen(ev, after), 1500); return true; }
     showMelding(m, after);
     return true;
   }
@@ -861,10 +861,25 @@
     if (performance.now() - lastTouch < 4000) return;
     if (!isTheDay()) return;
     const now = nowMin();
-    const m = (C.meldingen || []).find((x) => x.tijd && !(S.meld || {})[x.id] && now >= toMin(x.tijd) && now < toMin(x.tijd) + 240);
+    const m = (C.meldingen || []).find((x) => x.tijd && !x.viaWekker && !(S.meld || {})[x.id] && now >= toMin(x.tijd) && now < toMin(x.tijd) + 240);
     if (m) showMelding(m);
   }
   setInterval(meldingCheck, 15000);
+  // geopend via de link van een wekker: meteen de melding laten zien
+  (function linkMelding() {
+    const id = new URLSearchParams(location.search).get("m");
+    const m = id && (C.meldingen || []).find((x) => x.id === id);
+    if (!m) return;
+    history.replaceState(null, "", location.pathname);
+    const standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    setTimeout(() => showMelding(m, () => {
+      if (!standalone) {
+        // in Safari: niet de hele app laten zien, alleen even terugverwijzen
+        melEl.innerHTML = `<div class="mel-bg"></div><div class="mel-stars"></div><div class="mel-body"><img src="icon-192.png" alt="" style="width:84px;height:84px;border-radius:20px;margin-bottom:18px"><h2 class="mel-tekst" style="font-size:30px">${esc(C.meldingVerder || "Ga verder in je app op het beginscherm.")}</h2></div>`;
+        melEl.classList.add("show"); melBusy = true; body.classList.add("mel-open");
+      }
+    }), 300);
+  })();
   setTimeout(meldingCheck, 2500);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(meldingCheck, 700); });
 
@@ -1112,6 +1127,7 @@
     if (gift.cleanup) gift.cleanup();
     const { i, c } = gift, t = wrapEl(), box = $(".box", t);
     box.classList.remove("shake"); box.classList.add("open"); t.classList.add("opened");
+    page.classList.add("gift-open");
     const charms = [...t.querySelectorAll(".charm")], charm = charms.length > 0;
     const wacht = charm ? 2200 + (charms.length - 1) * 550 : 0;
     if (charm) { charms.forEach((x) => x.classList.add("fly")); setTimeout(() => box.classList.add("gone"), 350); }
@@ -1121,7 +1137,7 @@
     confetti(r.left + r.width / 2, r.top + r.height * 0.3, 160, 1.2); chime([784, 988, 1175, 1568, 1976], 0.08);
     if (i >= 0) { S.cadeau[C.stops[i].id] = true; save(); }
     $("#cadeauAct").innerHTML = "";
-    setTimeout(() => { $("#cadeauAct").innerHTML = `<button class="btn btn-gold" data-pg="cadeau-door" data-i="${i}">${i === -1 ? "Naar je boom" : i === -2 ? esc(C.eindCadeau.knop || "Sluiten") : "Door!"}</button>`; }, (wacht ? wacht + 100 : 0) + (c.flits ? 500 : 0));
+    setTimeout(() => { $("#cadeauAct").innerHTML = `<button class="btn btn-gold" data-pg="cadeau-door" data-i="${i}">${i === -1 ? esc(T("verder")) : i === -2 ? esc(C.eindCadeau.knop || "Sluiten") : "Door!"}</button>`; }, (wacht ? wacht + 100 : 0) + (c.flits ? 500 : 0));
   }
   // de camera flitst
   function camFlash(img) {
@@ -1270,7 +1286,11 @@
     if (k === "globe-tap") { if (globeRun) globeRun.kick(9); }
     if (k === "globe-done") { if (globeRun) globeRun.stop(); S.globeDone = true; S.revealed[C.stops[i].id] = true; save(); page.classList.remove("globe-shown"); hidePage(); }
     if (k === "reveal") { S.revealed[C.stops[i].id] = true; save(); hidePage(); setTimeout(() => openStop(i), 250); }
-    if (k === "reis") { hidePage(); advance(0); setTimeout(() => meldingOpen("aankomst"), 3200); }
+    if (k === "reis") {
+      hidePage();
+      // eerst de melding, daarna gaat het eerste lampje aan
+      setTimeout(() => { if (!meldingOpen("aankomst", () => advance(0), true)) advance(0); }, 450);
+    }
     if (k === "box") giftTap();
     if (k === "cadeau-door") {
       if (i === -2) { hidePage(); }
@@ -1569,7 +1589,6 @@
   });
 
   /* ---------------- boot ---------------- */
-  const startB = document.createElement("div"); startB.id = "startBunting"; startB.innerHTML = buntingHtml(); appEl.appendChild(startB);
   layoutCam(); buildTree(); buildTopLights(); buildScenery(); sizeCanvases(); requestAnimationFrame(loop); render();
   // past de schermmaat zich later nog aan (iPhone, draaien, lettertypes), dan schuift alles als één geheel mee
   if (window.ResizeObserver) { let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(sizeLights, 60); }).observe($("#stage")); }

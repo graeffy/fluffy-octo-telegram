@@ -24,7 +24,7 @@ window.CONTENT = {
     titel: "Gefeliciteerd!",
     liefde: "Ik hou van jou.",
     tekst: "Vandaag is helemaal van jou. Keulen, kerstmarkten, eten, drinken en vast nog een verrassing. De lampjes staan aan, dus we gaan.",
-    knop: "Naar je boom",
+    knop: "Verder",
   },
 
   uitleg: {
@@ -116,10 +116,13 @@ window.CONTENT = {
   // iPhone op hetzelfde tijdstip, met een neutraal label zoals "Kerstboom".
   meldingen: [
     { id: "aankomst", kop: "Ding dong!", tekst: "Tijd voor glühwein en kerstmarkten!", knop: "Kom maar op", bij: "aankomst", tijd: "12:40" },
-    { id: "gluhwein", kop: "Even checken...", tekst: "Is het alweer tijd voor glühwein?", knop: "Altijd", tijd: "14:52" },
-    { id: "liefie", kop: "Psst.", tekst: "Ik hou van jou liefie :)", knop: "Ik ook van jou", tijd: "16:07" },
+    // viaWekker: deze twee komen via een wekker op haar iPhone die de link opent (zie de uitleg), niet vanzelf in de app
+    { id: "gluhwein", kop: "Even checken...", tekst: "Is het alweer tijd voor glühwein?", knop: "Altijd", tijd: "14:52", viaWekker: true },
+    { id: "liefie", kop: "Psst.", tekst: "Ik hou van jou liefie :)", knop: "Ik ook van jou", tijd: "16:07", viaWekker: true },
     { id: "vanavond", kop: "Op weg...", tekst: "Ik kan niet wachten op vanavond.", knop: "Ik ook niet", bij: "naarDiner", tijd: "18:12" },
   ],
+
+  meldingVerder: "Ga verder in je app op het beginscherm.",
 
   welterusten: {
     titel: "Welterusten liefie,",

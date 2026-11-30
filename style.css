@@ -483,3 +483,15 @@ body.is-lit #startBunting { opacity: 0; }
 /* felicitatie: beter leesbaar */
 .pg-fel .pg-title, .pg-fel .love, .pg-fel .pg-text { text-shadow: 0 2px 14px rgba(60,0,15,.55), 0 1px 2px rgba(60,0,15,.5); }
 .pg-fel .balloon { opacity: .9; }
+
+/* cadeau: de kop verdwijnt zodra het cadeau tevoorschijn komt */
+.pg-cadeau .pg-kicker, .pg-cadeau .pg-title { transition: opacity .5s ease, transform .5s ease; }
+#page.show.gift-open .pg-kicker, #page.show.gift-open .pg-title { animation: fadeUpOut .5s ease forwards; }
+@keyframes fadeUpOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-12px); } }
+
+/* sneeuw ook op de voorpagina en over de meldingen */
+body:not(.is-lit) #snow { opacity: .55; }
+body:not(.is-lit) #snowFront { opacity: .8; }
+body.mel-open #snowFront { z-index: 95; opacity: .9; }
+/* felicitatie: meer ruimte rond de 22 */
+.pg-fel .big-age { margin: 34px 0 44px; }
