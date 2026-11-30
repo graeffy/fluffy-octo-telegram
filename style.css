@@ -265,10 +265,10 @@ body.sheet-open #sheet { transform: none; }
 @keyframes charmfly {
   0%   { opacity: 0; transform: translate(-50%, -30%) scale(.12) rotate(0deg); }
   12%  { opacity: 1; }
-  50%  { transform: translate(-50%, -165%) scale(1) rotate(540deg); }
-  78%  { transform: translate(-50%, -42%) scale(1) rotate(712deg); }
-  89%  { transform: translate(-50%, -62%) scale(1) rotate(722deg); }
-  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(720deg); }
+  55%  { transform: translate(-50%, -125%) scale(1) rotate(320deg); }
+  80%  { transform: translate(-50%, -46%) scale(1) rotate(364deg); }
+  91%  { transform: translate(-50%, -55%) scale(1) rotate(359deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(360deg); }
 }
 .next-q { font-weight: 600; margin-bottom: 14px; }
 
@@ -278,10 +278,10 @@ body.sheet-open #sheet { transform: none; }
 @keyframes duofly {
   0%   { opacity: 0; transform: translate(-50%, -30%) scale(.12) rotate(0deg); }
   12%  { opacity: 1; }
-  50%  { transform: translate(-50%, -190%) scale(1) rotate(540deg); }
-  78%  { transform: translate(calc(-50% + var(--dx)), -40%) scale(1) rotate(712deg); }
-  89%  { transform: translate(calc(-50% + var(--dx)), -60%) scale(1) rotate(722deg); }
-  100% { opacity: 1; transform: translate(calc(-50% + var(--dx)), -50%) scale(1) rotate(720deg); }
+  55%  { transform: translate(-50%, -150%) scale(1) rotate(320deg); }
+  80%  { transform: translate(calc(-50% + var(--dx)), -46%) scale(1) rotate(364deg); }
+  91%  { transform: translate(calc(-50% + var(--dx)), -55%) scale(1) rotate(359deg); }
+  100% { opacity: 1; transform: translate(calc(-50% + var(--dx)), -50%) scale(1) rotate(360deg); }
 }
 
 /* ---------- sprookjeslaag: diepte, gloed, fonkeling ---------- */
@@ -495,3 +495,31 @@ body:not(.is-lit) #snowFront { opacity: .8; }
 body.mel-open #snowFront { z-index: 95; opacity: .9; }
 /* felicitatie: meer ruimte rond de 22 */
 .pg-fel .big-age { margin: 34px 0 44px; }
+
+/* ---------- cadeaupagina: pakje in het midden, met licht en fonkels ---------- */
+.pg-cadeau .cadeau-head { position: absolute; left: 24px; right: 24px; top: calc(var(--sat) + 58px); z-index: 2; }
+.pg-cadeau .actions { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--sab) + 28px); width: min(calc(100% - 56px), 360px); z-index: 2; }
+.gift-stage { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 40px; }
+.gift-stage .box { margin: 0 auto; }
+.gift-rays { position: absolute; left: 50%; top: 46%; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255,240,200,.16) 0deg 8deg, rgba(255,240,200,0) 8deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 12%, transparent 66%); mask: radial-gradient(circle, #000 12%, transparent 66%);
+  animation: raysSpin 60s linear infinite; opacity: .75; transition: opacity 1s ease; will-change: transform; }
+@keyframes raysSpin { to { transform: rotate(360deg); } }
+.gift-halo { position: absolute; left: 50%; top: 46%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,226,150,.38) 0%, rgba(255,226,150,.12) 40%, rgba(255,226,150,0) 70%);
+  animation: haloPulse 3.2s ease-in-out infinite; will-change: transform, opacity; }
+@keyframes haloPulse { 0%, 100% { transform: scale(.92); opacity: .75; } 50% { transform: scale(1.06); opacity: 1; } }
+.gift-sparks { position: absolute; left: 50%; top: 46%; width: 0; height: 0; pointer-events: none; }
+.gift-sparks i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  background: #ffe7a3; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  opacity: 0; animation: twinkle var(--t) ease-in-out var(--d) infinite; will-change: transform, opacity; }
+.gift-sparks i:nth-child(3n) { background: #fff6e4; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 50% { opacity: .95; transform: scale(1) rotate(45deg); } }
+.gift-shadow { width: 150px; height: 18px; margin-top: 2px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.34), rgba(0,0,0,0)); transition: opacity .6s ease; }
+.gift-stage .gift-wrap { z-index: 1; }
+.pg-cadeau .cadeau-msg { position: absolute; top: calc(100% + 18px); left: 50%; width: min(86vw, 340px); margin: 0; transform: translateX(-50%) scale(.8); }
+.pg-cadeau .cadeau-msg.show { transform: translateX(-50%); }
+#page.gift-open .gift-rays { opacity: 1; }
+#page.gift-open .gift-shadow { opacity: 0; }
+#page.gift-open .gift-sparks i { animation-duration: 1.4s; }

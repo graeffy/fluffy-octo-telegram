@@ -3,7 +3,7 @@
   "use strict";
   const C = window.CONTENT;
   const N = C.stops.length;
-  const KEY = "kerstboom-v31";
+  const KEY = "kerstboom-v32";
   const NS = "http://www.w3.org/2000/svg";
   const $ = (s, r = document) => r.querySelector(s);
   const body = document.body;
@@ -62,7 +62,10 @@
   };
   const BOX = `<svg class="box shake" viewBox="0 0 200 190">
       <rect x="28" y="78" width="144" height="104" rx="8" fill="#e04b54"/>
+      <g fill="#ee6c74" opacity=".75"><circle cx="52" cy="104" r="6"/><circle cx="148" cy="104" r="6"/><circle cx="66" cy="140" r="6"/><circle cx="134" cy="140" r="6"/><circle cx="48" cy="166" r="5"/><circle cx="152" cy="166" r="5"/></g>
+      <rect x="34" y="84" width="10" height="90" rx="5" fill="#fff" opacity=".14"/>
       <rect x="90" y="78" width="20" height="104" fill="#fbf5ea"/>
+      <rect x="28" y="78" width="144" height="10" fill="#000" opacity=".1"/>
       <g class="lid"><rect x="16" y="52" width="168" height="34" rx="8" fill="#c8373d"/><rect x="90" y="52" width="20" height="34" fill="#fbf5ea"/>
       <path d="M100 52c-14-30-48-28-38-6 6 12 38 6 38 6zm0 0c14-30 48-28 38-6-6 12-38 6-38 6z" fill="none" stroke="#fbf5ea" stroke-width="9" stroke-linecap="round"/></g>
     </svg>`;
@@ -1005,12 +1008,22 @@
 
   function cadeauPage(i) {
     const c = i === -1 ? C.startCadeau : i === -2 ? C.eindCadeau : C.stops[i].cadeau;
-    showPage("pg-cadeau", `<div class="spacer"></div>
-      <p class="pg-kicker in">${esc(c.kicker || T("cadeautje"))}</p>
-      <h1 class="pg-title in">${esc(c.titel)}</h1>
-      <div class="in gift-wrap ${c.open === "draai" ? "spin-mode" : ""}" data-pg="box" data-i="${i}"><div class="gift-bubble"></div>${c.open === "draai" ? `<svg class="spin-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="sr-bg"/><circle cx="50" cy="50" r="46" class="sr-fg" pathLength="100"/></svg>` : ""}<div class="gift-spin">${BOX}</div>${c.foto ? `<img class="charm" src="${esc(c.foto)}" alt="">` : ""}${(c.fotos || []).map((f, j, all) => `<img class="charm duo" style="--dx:${(j - (all.length - 1) / 2) * 105}%;--dl:${j * 0.55}s" src="${esc(f)}" alt="">`).join("")}</div>
-      <p class="cadeau-msg">${esc(c.tekst || "")}</p>
-      <div class="spacer"></div>
+    // fonkelsterretjes in een ring rond het pakje
+    const sparks = Array.from({ length: 12 }, (_, k) => {
+      const ang = (k / 12) * Math.PI * 2 + Math.random() * 0.4, r = 118 + Math.random() * 58;
+      const x = Math.cos(ang) * r, y = Math.sin(ang) * r * 0.9, sz = 8 + Math.random() * 10;
+      return `<i style="--x:${x.toFixed(0)}px;--y:${y.toFixed(0)}px;--s:${sz.toFixed(0)}px;--d:${(Math.random() * 2.6).toFixed(2)}s;--t:${(2.2 + Math.random() * 1.6).toFixed(2)}s"></i>`;
+    }).join("");
+    showPage("pg-cadeau", `<div class="cadeau-head">
+        <p class="pg-kicker in">${esc(c.kicker || T("cadeautje"))}</p>
+        <h1 class="pg-title in">${esc(c.titel)}</h1>
+      </div>
+      <div class="gift-stage in">
+        <div class="gift-rays"></div><div class="gift-halo"></div><div class="gift-sparks">${sparks}</div>
+        <div class="gift-wrap ${c.open === "draai" ? "spin-mode" : ""}" data-pg="box" data-i="${i}"><div class="gift-bubble"></div>${c.open === "draai" ? `<svg class="spin-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="sr-bg"/><circle cx="50" cy="50" r="46" class="sr-fg" pathLength="100"/></svg>` : ""}<div class="gift-spin">${BOX}</div>${c.foto ? `<img class="charm" src="${esc(c.foto)}" alt="">` : ""}${(c.fotos || []).map((f, j, all) => `<img class="charm duo" style="--dx:${(j - (all.length - 1) / 2) * 105}%;--dl:${j * 0.55}s" src="${esc(f)}" alt="">`).join("")}</div>
+        <div class="gift-shadow"></div>
+        <p class="cadeau-msg">${esc(c.tekst || "")}</p>
+      </div>
       <div class="actions in" id="cadeauAct"><p class="pg-text" id="giftHint" style="margin:0 0 6px">${esc(c.uitleg || T("tikPakje"))}</p></div>`);
     chime([659, 784, 988]);
     gift = { i, c, taps: 0, opened: false, angle: 0, acc: 0, last: null };
@@ -1045,16 +1058,25 @@
     if (!s || !s.animate) return;
     // elke tik springt het pakje hoger, draait het meer en plet het harder: steeds energieker
     const n = big ? Math.max(gift.taps, 5) : gift.taps, dir = n % 2 ? 1 : -1;
-    const h = 36 + n * 26, rot = dir * (6 + n * 9), sq = Math.min(0.32, 0.12 + n * 0.04);
-    const spin = n >= 4 ? dir * 360 : 0;
+    const h = 28 + n * 16, rot = dir * (4 + n * 4), sq = Math.min(0.24, 0.1 + n * 0.03);
+    const spin = big ? dir * 360 : 0, dur = big ? 900 : Math.max(520, 680 - n * 25);
+    const ease = "cubic-bezier(.33,.8,.4,1)";
     s.animate([
       { transform: "translateY(0) scale(1,1) rotate(0deg)" },
-      { transform: `translateY(6px) scale(${1 + sq},${1 - sq}) rotate(0deg)`, offset: 0.14 },
-      { transform: `translateY(-${h}px) scale(${1 - sq * 0.4},${1 + sq * 0.5}) rotate(${rot + spin / 2}deg)`, offset: 0.46 },
-      { transform: `translateY(-${h * 0.85}px) scale(1,1) rotate(${rot + spin}deg)`, offset: 0.56 },
-      { transform: `translateY(0) scale(${1 + sq},${1 - sq}) rotate(${spin}deg)`, offset: 0.82 },
+      { transform: `translateY(5px) scale(${1 + sq},${1 - sq}) rotate(0deg)`, offset: 0.14 },
+      { transform: `translateY(-${h}px) scale(${1 - sq * 0.35},${1 + sq * 0.4}) rotate(${rot + spin / 2}deg)`, offset: 0.48 },
+      { transform: `translateY(-${h * 0.88}px) scale(1,1) rotate(${rot * 0.5 + spin}deg)`, offset: 0.58 },
+      { transform: `translateY(0) scale(${1 + sq * 0.8},${1 - sq * 0.8}) rotate(${spin}deg)`, offset: 0.84 },
       { transform: `translateY(0) scale(1,1) rotate(${spin}deg)` },
-    ], { duration: Math.max(420, 640 - n * 30), easing: "cubic-bezier(.3,.7,.4,1)" });
+    ], { duration: dur, easing: ease });
+    const sh = $(".gift-shadow", page);
+    if (sh) sh.animate([
+      { transform: "scale(1)", opacity: 1 },
+      { transform: "scale(1.08)", opacity: 1, offset: 0.14 },
+      { transform: `scale(${Math.max(0.45, 1 - h / 260)})`, opacity: 0.45, offset: 0.48 },
+      { transform: "scale(1.06)", opacity: 1, offset: 0.84 },
+      { transform: "scale(1)", opacity: 1 },
+    ], { duration: dur, easing: ease });
   }
   function wiggle(k) {
     const s = $(".gift-spin", page);
