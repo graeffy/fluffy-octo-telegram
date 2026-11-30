@@ -1,5 +1,5 @@
 /* Kerstboom service worker: alles bewaren zodat de app ook zonder bereik werkt */
-const VERSIE = "kerstboom-v33";
+const VERSIE = "kerstboom-v34";
 const FILES = [
   "./",
   "index.html",
@@ -10,6 +10,11 @@ const FILES = [
   "icon-180.png",
   "icon-192.png",
   "icon-512.png",
+  "titan-one.woff2",
+  "fredoka-400.woff2",
+  "fredoka-500.woff2",
+  "fredoka-600.woff2",
+  "fredoka-700.woff2",
 ];
 
 // Alle foto's uit content.js ook meteen bewaren
@@ -49,17 +54,28 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // Eigen bestanden: eerst netwerk (zodat aanpassingen doorkomen), anders uit de cache
   if (url.origin === location.origin) {
-    e.respondWith(
-      fetch(req)
-        .then((res) => {
+    const code = req.mode === "navigate" || /\.(html|js|css|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
+    if (code) {
+      // Code en teksten: eerst netwerk (zodat aanpassingen doorkomen), maar niet langer dan 2,5 s wachten
+      e.respondWith(new Promise((resolve) => {
+        let klaar = false;
+        const uitCache = () => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match("index.html"));
+        const timer = setTimeout(() => { uitCache().then((r) => { if (r && !klaar) { klaar = true; resolve(r); } }); }, 2500);
+        fetch(req).then((res) => {
           const kopie = res.clone();
           caches.open(VERSIE).then((c) => c.put(req, kopie));
-          return res;
-        })
-        .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match("index.html")))
-    );
+          if (!klaar) { klaar = true; clearTimeout(timer); resolve(res); }
+        }).catch(() => { clearTimeout(timer); if (!klaar) { klaar = true; uitCache().then(resolve); } });
+      }));
+      return;
+    }
+    // Foto's en lettertypes: meteen uit de cache, op de achtergrond verversen
+    e.respondWith(caches.open(VERSIE).then((c) => c.match(req, { ignoreSearch: true }).then((hit) => {
+      const vers = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
+      if (hit) { e.waitUntil(vers.catch(() => {})); return hit; }
+      return vers;
+    })));
     return;
   }
   // Lettertypes en andere externe bestanden: cache eerst

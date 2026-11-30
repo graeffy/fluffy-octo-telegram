@@ -22,7 +22,8 @@
     if (parent) parent.appendChild(n);
     return n;
   };
-  const esc = (t = "") => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // "<3" blijft altijd aan het woord ervoor vastzitten, zodat het nooit alleen op een regel komt
+  const esc = (t = "") => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/ &lt;3/g, "\u00a0&lt;3").replace(/(\S)&lt;3/g, "$1\u2060&lt;3");
   const mapsUrl = (adres, mode) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adres)}&travelmode=${mode === "auto" ? "driving" : "walking"}`;
   const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
   const fgFor = (hex) => (lum(hex) > 0.62 ? "#1d2236" : "#ffffff");
@@ -568,7 +569,7 @@
   }
 
   /* sneeuw die op de pop-up landt */
-  let driftH = [], driftBase = 0, driftOpenAt = 0, settled = [];
+  let driftH = [], driftBase = 0, driftOpenAt = 0, settled = [], driftGrad = null;
   const BIN = 3, DRIFT_TOP = 16;
   function sizeDrift() {
     const w = sheet ? sheet.offsetWidth || vw() : vw();
@@ -601,12 +602,13 @@
     };
     dctx.beginPath();
     dctx.moveTo(0, DRIFT_TOP + 28);
-    for (let x = 0; x <= w; x += 2) dctx.lineTo(x, yAt(x));
-    for (let x = w; x >= 0; x -= 2) dctx.lineTo(x, DRIFT_TOP + cornerOff(x, w) + 3.5);
+    for (let x = 0; x <= w; x += 3) dctx.lineTo(x, yAt(x));
+    dctx.lineTo(w, yAt(w));
+    for (let x = w; x >= 0; x -= 6) dctx.lineTo(x, DRIFT_TOP + cornerOff(x, w) + 3.5);
+    dctx.lineTo(0, DRIFT_TOP + cornerOff(0, w) + 3.5);
     dctx.closePath();
-    const gr = dctx.createLinearGradient(0, DRIFT_TOP - 12, 0, DRIFT_TOP + 4);
-    gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, "#e3ecfa");
-    dctx.fillStyle = gr; dctx.fill();
+    if (!driftGrad) { driftGrad = dctx.createLinearGradient(0, DRIFT_TOP - 12, 0, DRIFT_TOP + 4); driftGrad.addColorStop(0, "#ffffff"); driftGrad.addColorStop(1, "#e3ecfa"); }
+    dctx.fillStyle = driftGrad; dctx.fill();
     // glinstering in de sneeuw
     for (let x = 6; x < w; x += 23) {
       const tw = Math.sin(now * 0.004 + x) * 0.5 + 0.5;
@@ -617,22 +619,33 @@
     dctx.globalAlpha = 1;
   }
 
+  let lastFrame = 0;
   function loop(now = 0) {
+    // max ~60 beelden per seconde: op een 120 Hz iPhone scheelt dat de helft werk
+    const busy = parts.length || sparks.length || flash > 0;
+    if (now - lastFrame < (busy ? 14 : 30)) { requestAnimationFrame(loop); return; }
+    const k = Math.min(3, Math.max(1, (now - lastFrame) / 16.7));
+    lastFrame = now;
     const W = vw(), H = vh();
+    // achter een volle pagina of melding is de boom niet te zien: dan alleen de voorste sneeuw
+    const covered = body.classList.contains("page-open") || body.classList.contains("mel-open");
+    if (!covered || !backClear) {
+    backClear = covered;
     // achterste laag: sterren + kleine vlokken
     sctx.setTransform(sdpr, 0, 0, sdpr, 0, 0);
     sctx.clearRect(0, 0, W, H);
     stars.forEach((s) => {
-      s.p += s.s;
+      s.p += s.s * k;
       sctx.globalAlpha = 0.25 + 0.6 * (Math.sin(s.p) * 0.5 + 0.5);
       sctx.fillStyle = "#fff6dc"; sctx.beginPath(); sctx.arc(s.x, s.y, s.r, 0, 7); sctx.fill();
     });
     flakes.forEach((f) => {
-      f.y += f.v; f.d += 0.01; f.x += Math.sin(f.d) * 0.25;
+      f.y += f.v * k; f.d += 0.01 * k; f.x += Math.sin(f.d) * 0.25 * k;
       if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
       sctx.globalAlpha = f.a; sctx.fillStyle = "#fff"; sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, 7); sctx.fill();
     });
     sctx.globalAlpha = 1;
+    }
 
     // voorste laag: grote zachte vlokken, die landen op een geopende pop-up
     const open = body.classList.contains("sheet-open") && !body.classList.contains("page-open");
@@ -644,7 +657,7 @@
     nctx.clearRect(0, 0, W, H);
     for (let i = fflakes.length - 1; i >= 0; i--) {
       const f = fflakes[i];
-      f.y += f.v; f.d += f.s; f.x += Math.sin(f.d) * 0.45;
+      f.y += f.v * k; f.d += f.s * k; f.x += Math.sin(f.d) * 0.45 * k;
       if (open && f.x > l && f.x < r && f.y >= top - 4) {
         if (f.y < top + 8) landOn(f.x - l);
         if (fflakes.length > want) { fflakes.splice(i, 1); continue; }
@@ -657,12 +670,13 @@
     }
     nctx.globalAlpha = 1;
     if (open) drawDrift(now);
-    drawLights(now);
+    if (!covered) drawLights(now);
 
     // effecten: confetti, vonken, vuurwerk
     if (parts.length || sparks.length || flash > 0 || fxDirty) {
       fctx.setTransform(fdpr, 0, 0, fdpr, 0, 0);
       fctx.clearRect(0, 0, W, H);
+      const drew = parts.length > 0 || sparks.length > 0 || flash > 0;
       fxDirty = false;
       parts.forEach((p) => {
         p.vy += 0.12; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.a += p.va; p.life--;
@@ -688,13 +702,13 @@
         });
         fctx.globalCompositeOperation = "source-over"; fctx.globalAlpha = 1;
         sparks = sparks.filter((p) => p.life > 0);
-        if (!sparks.length) fxDirty = true;
       }
-      if (!parts.length && !sparks.length && flash <= 0) fxDirty = true;
+      // pas als alles weg is nog één keer leegmaken, daarna niets meer tekenen
+      fxDirty = drew && !parts.length && !sparks.length && flash <= 0;
     }
     requestAnimationFrame(loop);
   }
-  let fxDirty = false, flashX = 0, flashY = 0;
+  let fxDirty = false, flashX = 0, flashY = 0, backClear = false;
   function confetti(x = vw() / 2, y = vh() * 0.3, n = 110, spread = 1) {
     const cols = ["#f2cf6b", "#f7a8b8", "#8fd3c7", "#c9b6f5", "#fbf5ea", "#e57a7a"];
     for (let i = 0; i < n; i++) {
@@ -782,6 +796,22 @@
     void page.offsetWidth;
     page.classList.add("show");
     body.classList.add("page-open");
+    if (cls !== "pg-cadeau") { setTimeout(fitPage, 60); setTimeout(fitPage, 900); }
+  }
+  // past een pagina niet op een klein scherm, dan wordt de inhoud iets kleiner (niet de achtergrond)
+  function fitPage() {
+    if (!page.classList.contains("show")) return;
+    const kids = [...page.children].filter((k) => !k.classList.contains("bg") && getComputedStyle(k).position !== "absolute");
+    if (!kids.length) return;
+    const cs = getComputedStyle(page), padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+    const room = page.clientHeight - padT - padB;
+    const blocks = kids.filter((k) => !k.classList.contains("spacer"));
+    blocks.forEach((k) => { k.style.zoom = ""; });
+    let need = 0;
+    blocks.forEach((k) => { const s = getComputedStyle(k); need += k.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom); });
+    if (need <= room + 1) return;
+    const z = Math.max(0.68, (room / need) * 0.98);
+    blocks.forEach((k) => { k.style.zoom = z.toFixed(3); });
   }
   function hidePage() { page.classList.remove("show"); body.classList.remove("page-open"); setTimeout(() => meldingCheck(), 900); }
 
@@ -1009,8 +1039,8 @@
   function cadeauPage(i) {
     const c = i === -1 ? C.startCadeau : i === -2 ? C.eindCadeau : C.stops[i].cadeau;
     // fonkelsterretjes in een ring rond het pakje
-    const sparks = Array.from({ length: 12 }, (_, k) => {
-      const ang = (k / 12) * Math.PI * 2 + Math.random() * 0.4, r = 118 + Math.random() * 58;
+    const sparks = Array.from({ length: 8 }, (_, k) => {
+      const ang = (k / 8) * Math.PI * 2 + Math.random() * 0.4, r = 118 + Math.random() * 58;
       const x = Math.cos(ang) * r, y = Math.sin(ang) * r * 0.9, sz = 8 + Math.random() * 10;
       return `<i style="--x:${x.toFixed(0)}px;--y:${y.toFixed(0)}px;--s:${sz.toFixed(0)}px;--d:${(Math.random() * 2.6).toFixed(2)}s;--t:${(2.2 + Math.random() * 1.6).toFixed(2)}s"></i>`;
     }).join("");
@@ -1019,7 +1049,7 @@
         <h1 class="pg-title in">${esc(c.titel)}</h1>
       </div>
       <div class="gift-stage in">
-        <div class="gift-rays"></div><div class="gift-halo"></div><div class="gift-sparks">${sparks}</div>
+        <div class="gift-rays" style="background-image:url(${raysImg()})"></div><div class="gift-halo"></div><div class="gift-sparks">${sparks}</div>
         <div class="gift-wrap ${c.open === "draai" ? "spin-mode" : ""}" data-pg="box" data-i="${i}"><div class="gift-bubble"></div>${c.open === "draai" ? `<svg class="spin-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="sr-bg"/><circle cx="50" cy="50" r="46" class="sr-fg" pathLength="100"/></svg>` : ""}<div class="gift-spin">${BOX}</div>${c.foto ? `<img class="charm" src="${esc(c.foto)}" alt="">` : ""}${(c.fotos || []).map((f, j, all) => `<img class="charm duo" style="--dx:${(j - (all.length - 1) / 2) * 105}%;--dl:${j * 0.55}s" src="${esc(f)}" alt="">`).join("")}</div>
         <div class="gift-shadow"></div>
         <p class="cadeau-msg">${esc(c.tekst || "")}</p>
@@ -1028,6 +1058,28 @@
     chime([659, 784, 988]);
     gift = { i, c, taps: 0, opened: false, angle: 0, acc: 0, last: null };
     if (c.open === "draai") startSpin();
+  }
+
+  // lichtstralen één keer tekenen; daarna draait alleen het plaatje (goedkoop voor de iPhone)
+  let raysUrl = "";
+  function raysImg() {
+    if (raysUrl) return raysUrl;
+    try {
+      const c = document.createElement("canvas"), S2 = 280, x = c.getContext("2d");
+      c.width = c.height = S2;
+      x.translate(S2 / 2, S2 / 2);
+      for (let r = 0; r < 16; r++) {
+        x.rotate((Math.PI * 2) / 16);
+        x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, S2 / 2, -0.17, 0.17); x.closePath();
+        x.fillStyle = "rgba(255,240,200,.28)"; x.fill();
+      }
+      x.globalCompositeOperation = "destination-in";
+      const g = x.createRadialGradient(0, 0, S2 * 0.06, 0, 0, S2 / 2);
+      g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = g; x.fillRect(-S2 / 2, -S2 / 2, S2, S2);
+      raysUrl = c.toDataURL();
+    } catch (e) {}
+    return raysUrl;
   }
 
   /* ---------------- cadeaus: eerst wat moeite doen ---------------- */
@@ -1135,6 +1187,33 @@
       setTimeout(() => openGift(), 450);
     }
   }
+  // past de tekst onder het cadeau niet boven de knop, dan schuift alles rustig omhoog
+  function fitCadeau() {
+    const st = $(".gift-stage", page), msg = $(".cadeau-msg", page), act = $("#cadeauAct");
+    if (!st || !msg || !act) return;
+    const sr = st.getBoundingClientRect();
+    const msgBottom = sr.top + msg.offsetTop + msg.offsetHeight;
+    const knopTop = act.getBoundingClientRect().bottom - 76;
+    const ruimteBoven = sr.top - (page.getBoundingClientRect().top + 30);
+    const d = Math.min(Math.max(0, msgBottom + 14 - knopTop), Math.max(0, ruimteBoven));
+    if (d > 0) st.style.translate = `0 ${-Math.round(d)}px`;
+  }
+  // past de tekst onder het cadeau niet boven de knop, dan schuift alles rustig omhoog (en zo nodig iets kleiner)
+  function fitCadeau() {
+    const st = $(".gift-stage", page), msg = $(".cadeau-msg", page), act = $("#cadeauAct");
+    if (!st || !msg || !act) return;
+    const room = act.getBoundingClientRect().top - 84 - 18; // ruimte tot de knop die er straks staat
+    const over = msg.offsetTop + msg.offsetHeight + st.getBoundingClientRect().top - room;
+    if (over <= 0) return;
+    const topRoom = st.getBoundingClientRect().top - (parseFloat(getComputedStyle(page).paddingTop) || 40);
+    const up = Math.min(over, Math.max(0, topRoom));
+    const sc = over > up ? Math.max(0.72, 1 - (over - up) / st.offsetHeight) : 1;
+    st.classList.remove("in"); // de opkomst-animatie houdt anders de transform vast
+    void st.offsetWidth;
+    st.style.transition = "transform .6s cubic-bezier(.3,.8,.4,1)";
+    st.style.transformOrigin = "50% 0";
+    st.style.transform = `translateY(${-up}px) scale(${sc})`;
+  }
   function openGift() {
     if (!gift || gift.opened) return;
     gift.opened = true;
@@ -1146,7 +1225,8 @@
     const wacht = charm ? 2200 + (charms.length - 1) * 550 : 0;
     if (charm) { charms.forEach((x) => x.classList.add("fly")); setTimeout(() => box.classList.add("gone"), 350); }
     if (c.flits && charm) setTimeout(() => camFlash(charms[0]), wacht - 150);
-    setTimeout(() => $(".cadeau-msg", page).classList.add("show"), wacht + (c.flits ? 450 : 0));
+    fitCadeau();
+    setTimeout(() => { $(".cadeau-msg", page).classList.add("show"); fitCadeau(); }, wacht + (c.flits ? 450 : 0));
     const r = box.getBoundingClientRect();
     confetti(r.left + r.width / 2, r.top + r.height * 0.3, 160, 1.2); chime([784, 988, 1175, 1568, 1976], 0.08);
     if (i >= 0) { S.cadeau[C.stops[i].id] = true; save(); }
@@ -1450,8 +1530,7 @@
     const rij = (act, icon, titel, sub, k) => `<div class="menu-row" data-act="${act}"><div class="mi">${icon}</div><div class="t"><b>${esc(titel)}</b><span>${sub}</span></div><div class="mb"><i style="width:${k * 100}%"></i></div>${ICON.arrow}</div>`;
     openSheet(`<h2>${esc(T("lijstjes"))}</h2>
       ${rij("proef", ICON.cup, T("proeflijst"), `${pg} van ${pt} ${esc(T("binnenTel"))}`, pt ? pg / pt : 0)}
-      ${rij("fotolijst", ICON.cam, T("fotolijst"), `${fg} van ${ft} ${esc(T("gemaakt"))}`, ft ? fg / ft : 0)}
-      <div style="height:30px"></div><button class="btn btn-ghost" data-act="maker-reset">${esc(T("opnieuw"))}</button>`, { kleur: "#1d2236" });
+      ${rij("fotolijst", ICON.cam, T("fotolijst"), `${fg} van ${ft} ${esc(T("gemaakt"))}`, ft ? fg / ft : 0)}`, { kleur: "#1d2236" });
   }
   function openProef() {
     const [got, total] = telProef();
@@ -1481,11 +1560,6 @@
     openSheet(`<h2>${esc(T("fotolijst"))}</h2><p class="lead">${got} van ${total} ${esc(T("gemaakt"))}.</p>${h}
       <div style="height:24px"></div>${terugKnop}`, { kleur: "#14894b" });
   }
-  function openCredits() {
-    openSheet(`<h2>Fotocredits</h2><div class="credits">${C.credits.map(([type, f, a]) => type === "commons"
-      ? `<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f.replace(/ /g, "_"))}" target="_blank" rel="noopener">${esc(f)}, ${esc(a)}</a>`
-      : `<a>${esc(f)}</a>`).join("")}</div>`, { kleur: "#1d2236" });
-  }
   function openMaker() {
     const opts = Array.from({ length: N + 1 }, (_, i) => `<option value="${i}"${i === S.done ? " selected" : ""}>${i === 0 ? "0: nog niets gedaan" : i === N ? `${N}: alles klaar` : `${i}: ${esc(C.stops[i - 1].titel)} klaar`}</option>`).join("");
     openSheet(`<div class="maker"><h2>Makermenu</h2>
@@ -1494,7 +1568,6 @@
       <button class="btn btn-ghost" data-act="maker-fel">Toon felicitatie</button>
       <button class="btn btn-ghost" data-act="maker-nacht">Toon welterusten</button>
       <button class="btn btn-ghost" data-act="maker-melding">Test meldingen</button>
-      <button class="btn btn-ghost" data-act="credits">Fotocredits</button>
       <button class="btn btn-ghost" data-act="maker-reset">Alles wissen</button></div>`, { kleur: "#1d2236" });
   }
 
@@ -1527,7 +1600,6 @@
     if (a === "kamerCadeau") { const i = sheetStop; closeSheet(); setTimeout(() => cadeauPage(i), 350); }
     if (a === "opreis") { closeSheet(); setTimeout(opReis, 300); }
     if (a === "go") { S.intro = true; save(); closeSheet(); setTimeout(() => openStop(Math.min(S.done, N - 1)), 450); }
-    if (a === "credits") openCredits();
     if (a === "toetje") openToetje();
     if (a === "kamer") { closeSheet(); setTimeout(kamerPage, 400); }
     if (a === "maker-apply") { S.done = Math.max(0, Math.min(N, +$("#mkStep").value)); S.naarKamer = false; S.nacht = false; S.toetje = false; S.globeDone = false; if (S.revealed) delete S.revealed[C.stops[N - 1].id]; save(); closeSheet(); render(); }

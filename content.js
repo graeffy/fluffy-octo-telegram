@@ -378,23 +378,4 @@ window.CONTENT = {
       },
     },
   ],
-
-  credits: [
-    ["web", "Markt der Engel, Weihnachtsmarkt am Dom, Heimat der Heinzel", "KölnTourismus GmbH / Dieter Jacobi"],
-    ["commons", "Cologne Christmas Market at the Chocolate Museum (53442390916).jpg", "Wikimedia Commons"],
-    ["commons", "Kölner Dom und Hohenzollernbrücke Abenddämmerung (9706 7 8).jpg", "Raimond Spekking"],
-    ["commons", "Kaiserschmarrn groß.jpg", "Kobako"],
-    ["commons", "Glühwein Weinnachtsmarkt OS.JPG", "Basotxerri"],
-    ["commons", "Göttingen Weihnachtsmarkt 2015 - Feuerzangenbowle (1).jpg", "Wikimedia Commons"],
-    ["commons", "Glühbier (25117436738).jpg", "Wikimedia Commons"],
-    ["commons", "Croffle.jpg", "Pkccccj"],
-    ["commons", "Motel One Köln-Neumarkt-5520.jpg", "Raimond Spekking"],
-    ["commons", "Weihnachtsmarkt Rudolfplatz 2014.jpg", "Wikimedia Commons"],
-    ["commons", "Belgisches Viertel Kreuzung Bruesseler- und Luetticher Strasse.jpg", "Wikimedia Commons"],
-    ["commons", "Tasse heiße Schokolade mit Sahne, Kaan-Marienborn Café, Siegen.jpg", "Wikimedia Commons"],
-    ["commons", "Porn star martini cocktail.jpg", "Ben Sutherland"],
-    ["web", "Bratwurst, Mutzen, Kölsch en kaboutermok: stills uit een video van HungryPursuit", ""],
-    ["web", "Pulled beef, amandelen en Kässpatzen: stills uit een video van leonie", ""],
-    ["web", "Overige foto's: eigen stills", ""],
-  ],
 };

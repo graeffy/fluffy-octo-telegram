@@ -1,3 +1,9 @@
+/* lettertypes staan in de app zelf: snel en ook zonder bereik */
+@font-face { font-family: "Titan One"; src: url("titan-one.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("fredoka-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("fredoka-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("fredoka-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("fredoka-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 :root {
   --night: #0c1630;
   --cream: #fff6e6;
@@ -223,7 +229,7 @@ body.sheet-open #sheet { transform: none; }
 .pg-text { font-size: 20px; line-height: 1.4; margin: 16px auto 0; max-width: 330px; color: #fff; }
 
 .pg-fel .bg { background: radial-gradient(90% 60% at 50% 38%, #e23a4f 0%, #a3172b 50%, #4a0914 100%); }
-.big-age { font-family: var(--display); font-size: clamp(160px, 56vw, 260px); line-height: .85; margin: 0; color: var(--gold); text-shadow: 0 10px 0 #a86a00, 0 20px 50px rgba(0,0,0,.35); }
+.big-age { font-family: var(--display); font-size: clamp(120px, min(56vw, 30vh), 260px); line-height: .85; margin: 0; color: var(--gold); text-shadow: 0 10px 0 #a86a00, 0 20px 50px rgba(0,0,0,.35); }
 .love { font-family: var(--display); font-size: clamp(32px, 9.5vw, 46px); color: #ffd3dc; margin: 14px 0 0; line-height: 1.05; transform: rotate(-2.5deg); }
 .num { font-family: var(--display); font-size: 20px; color: var(--gold); margin-bottom: 8px; }
 .pg-reveal .solid { background: radial-gradient(90% 70% at 50% 30%, var(--c1, #2d4a7a) 0%, #0f1630 85%); }
@@ -494,7 +500,7 @@ body:not(.is-lit) #snow { opacity: .55; }
 body:not(.is-lit) #snowFront { opacity: .8; }
 body.mel-open #snowFront { z-index: 95; opacity: .9; }
 /* felicitatie: meer ruimte rond de 22 */
-.pg-fel .big-age { margin: 34px 0 44px; }
+.pg-fel .big-age { margin: min(34px, 4vh) 0 min(44px, 5vh); }
 
 /* ---------- cadeaupagina: pakje in het midden, met licht en fonkels ---------- */
 .pg-cadeau .cadeau-head { position: absolute; left: 24px; right: 24px; top: calc(var(--sat) + 58px); z-index: 2; }
@@ -502,8 +508,7 @@ body.mel-open #snowFront { z-index: 95; opacity: .9; }
 .gift-stage { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 40px; }
 .gift-stage .box { margin: 0 auto; }
 .gift-rays { position: absolute; left: 50%; top: 46%; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; pointer-events: none;
-  background: repeating-conic-gradient(from 0deg, rgba(255,240,200,.16) 0deg 8deg, rgba(255,240,200,0) 8deg 22.5deg);
-  -webkit-mask: radial-gradient(circle, #000 12%, transparent 66%); mask: radial-gradient(circle, #000 12%, transparent 66%);
+  background-size: 100% 100%;
   animation: raysSpin 60s linear infinite; opacity: .75; transition: opacity 1s ease; will-change: transform; }
 @keyframes raysSpin { to { transform: rotate(360deg); } }
 .gift-halo { position: absolute; left: 50%; top: 46%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; pointer-events: none;
@@ -513,12 +518,12 @@ body.mel-open #snowFront { z-index: 95; opacity: .9; }
 .gift-sparks { position: absolute; left: 50%; top: 46%; width: 0; height: 0; pointer-events: none; }
 .gift-sparks i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
   background: #ffe7a3; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
-  opacity: 0; animation: twinkle var(--t) ease-in-out var(--d) infinite; will-change: transform, opacity; }
+  opacity: 0; animation: sparkTw var(--t) ease-in-out var(--d) infinite; will-change: transform, opacity; }
 .gift-sparks i:nth-child(3n) { background: #fff6e4; }
-@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 50% { opacity: .95; transform: scale(1) rotate(45deg); } }
+@keyframes sparkTw { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 50% { opacity: .95; transform: scale(1) rotate(45deg); } }
 .gift-shadow { width: 150px; height: 18px; margin-top: 2px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.34), rgba(0,0,0,0)); transition: opacity .6s ease; }
 .gift-stage .gift-wrap { z-index: 1; }
-.pg-cadeau .cadeau-msg { position: absolute; top: calc(100% + 18px); left: 50%; width: min(86vw, 340px); margin: 0; transform: translateX(-50%) scale(.8); }
+.pg-cadeau .cadeau-msg { position: absolute; top: calc(100% + 14px); left: 50%; width: min(86vw, 340px); margin: 0; font-size: clamp(24px, 7.4vw, 34px); transform: translateX(-50%) scale(.8); }
 .pg-cadeau .cadeau-msg.show { transform: translateX(-50%); }
 #page.gift-open .gift-rays { opacity: 1; }
 #page.gift-open .gift-shadow { opacity: 0; }
@@ -543,3 +548,8 @@ body.mel-open #snowFront { z-index: 95; opacity: .9; }
 .idea .bx svg { width: 16px; height: 16px; opacity: 0; }
 .idea.on .bx { background: #19a25a; border-color: #19a25a; }
 .idea.on .bx svg { opacity: 1; }
+.gift-stage { transition: translate .9s cubic-bezier(.3,.8,.3,1); }
+.pg-cadeau .cadeau-msg { font-size: clamp(26px, 7.4vw, 34px); line-height: 1.12; }
+
+/* draaiende sterlagen stilzetten zolang ze onzichtbaar zijn */
+#starFx:not(.on) .sf-rays { animation-play-state: paused; }
