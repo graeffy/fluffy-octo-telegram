@@ -242,10 +242,10 @@ window.CONTENT = {
         { naam: "Kölsch in het kabouterglas", foto: "koelsch.jpg" },
         { naam: "Bosbessenglühwein", foto: "gnomemok.jpg" },
       ],
-      fotoideeen: 
-        "Voor een blauw Heinzelhutje",
+      fotoideeen: [
+        "Voor een blauw Heinzelhutje.",
         "Close up van de kaas die van je Caciocavallo broodje afdruipt.",
-         "Maak samen een foto met Glühwein tussen de houten huisjes.",
+        "Maak samen een foto met Glühwein tussen de houten huisjes.",
         "Maak een overzichtsfoto van de verlichte ijsbaan op de Heumarkt."
       ],
     },
