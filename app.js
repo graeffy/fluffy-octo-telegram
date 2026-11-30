@@ -3,7 +3,7 @@
   "use strict";
   const C = window.CONTENT;
   const N = C.stops.length;
-  const KEY = "kerstboom-v27";
+  const KEY = "kerstboom-v28";
   const NS = "http://www.w3.org/2000/svg";
   const $ = (s, r = document) => r.querySelector(s);
   const body = document.body;
@@ -861,27 +861,21 @@
     if (performance.now() - lastTouch < 4000) return;
     if (!isTheDay()) return;
     const now = nowMin();
-    const m = (C.meldingen || []).find((x) => x.tijd && !x.viaWekker && !(S.meld || {})[x.id] && now >= toMin(x.tijd) && now < toMin(x.tijd) + 240);
+    const m = (C.meldingen || []).find((x) => x.tijd && !(S.meld || {})[x.id] && now >= toMin(x.tijd) && now < toMin(x.tijd) + 240);
     if (m) showMelding(m);
   }
   setInterval(meldingCheck, 15000);
-  // geopend via de link van een wekker: meteen de melding laten zien
-  (function linkMelding() {
-    const id = new URLSearchParams(location.search).get("m");
-    const m = id && (C.meldingen || []).find((x) => x.id === id);
-    if (!m) return;
-    history.replaceState(null, "", location.pathname);
-    const standalone = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-    setTimeout(() => showMelding(m, () => {
-      if (!standalone) {
-        // in Safari: niet de hele app laten zien, alleen even terugverwijzen
-        melEl.innerHTML = `<div class="mel-bg"></div><div class="mel-stars"></div><div class="mel-body"><img src="icon-192.png" alt="" style="width:84px;height:84px;border-radius:20px;margin-bottom:18px"><h2 class="mel-tekst" style="font-size:30px">${esc(C.meldingVerder || "Ga verder in je app op het beginscherm.")}</h2></div>`;
-        melEl.classList.add("show"); melBusy = true; body.classList.add("mel-open");
-      }
-    }), 300);
-  })();
-  setTimeout(meldingCheck, 2500);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(meldingCheck, 700); });
+  // "vanavond": de eerste keer dat ze de app weer opent na het cadeautje op de kamer
+  function vanavondCheck() {
+    if (!S.vanavondWacht || (S.meld || {}).vanavond || melBusy) return false;
+    const m = (C.meldingen || []).find((x) => x.id === "vanavond");
+    if (!m) return false;
+    S.vanavondWacht = false; save();
+    showMelding(m);
+    return true;
+  }
+  setTimeout(() => { if (!vanavondCheck()) meldingCheck(); }, 2500);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => { if (!vanavondCheck()) meldingCheck(); }, 700); });
 
   /* ---------------- sneeuwbol: eerst schudden, dan pas zien waar we eten ---------------- */
   let globeRun = null;
@@ -900,9 +894,7 @@
       </div>
       <p class="globe-hint in" id="globeHint">${esc(g.tik || "")}</p>
       <div class="globe-after" id="globeAfter">
-        <p class="pg-text">${esc(s.tekst || "")}</p>
-        ${s.adres ? `<a class="btn btn-cream" href="${mapsUrl(s.adres)}" target="_blank" rel="noopener">${ICON.walk}<span>${esc(T("looproute"))}</span></a>` : ""}
-        <button class="btn btn-gold" data-pg="globe-done" data-i="${i}">${esc(g.verder || "Naar de boom")}</button>
+        <button class="btn btn-gold btn-huge" data-pg="globe-done" data-i="${i}">${esc(g.verder || "Heerlijk!")}</button>
       </div>
       <div class="spacer"></div>`);
     page.dataset.globe = i;
@@ -1135,7 +1127,7 @@
     setTimeout(() => $(".cadeau-msg", page).classList.add("show"), wacht + (c.flits ? 450 : 0));
     const r = box.getBoundingClientRect();
     confetti(r.left + r.width / 2, r.top + r.height * 0.3, 160, 1.2); chime([784, 988, 1175, 1568, 1976], 0.08);
-    if (i >= 0) { S.cadeau[C.stops[i].id] = true; save(); }
+    if (i >= 0) { S.cadeau[C.stops[i].id] = true; S.vanavondWacht = true; save(); }
     $("#cadeauAct").innerHTML = "";
     setTimeout(() => { $("#cadeauAct").innerHTML = `<button class="btn btn-gold" data-pg="cadeau-door" data-i="${i}">${i === -1 ? esc(T("verder")) : i === -2 ? esc(C.eindCadeau.knop || "Sluiten") : "Door!"}</button>`; }, (wacht ? wacht + 100 : 0) + (c.flits ? 500 : 0));
   }
@@ -1284,7 +1276,7 @@
     const k = t.dataset.pg, i = +t.dataset.i;
     if (k === "fel") { if (C.startCadeau && !S.startCadeau) { cadeauPage(-1); } else { hidePage(); body.classList.add("is-tree"); setTimeout(openUitleg, 500); } }
     if (k === "globe-tap") { if (globeRun) globeRun.kick(9); }
-    if (k === "globe-done") { if (globeRun) globeRun.stop(); S.globeDone = true; S.revealed[C.stops[i].id] = true; save(); page.classList.remove("globe-shown"); hidePage(); }
+    if (k === "globe-done") { if (globeRun) globeRun.stop(); S.globeDone = true; S.revealed[C.stops[i].id] = true; save(); page.classList.remove("globe-shown"); hidePage(); setTimeout(() => openStop(i), 300); }
     if (k === "reveal") { S.revealed[C.stops[i].id] = true; save(); hidePage(); setTimeout(() => openStop(i), 250); }
     if (k === "reis") {
       hidePage();
@@ -1488,7 +1480,6 @@
     if (i !== S.done) return;
     const s = C.stops[i];
     closeSheet();
-    if (i === N - 2) setTimeout(() => meldingOpen("naarDiner"), 2600);
     if (s.cadeau && !S.cadeau[s.id]) setTimeout(() => cadeauPage(i), 350);
     else advance(i);
   }

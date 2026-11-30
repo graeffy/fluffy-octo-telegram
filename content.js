@@ -108,21 +108,18 @@ window.CONTENT = {
     tik: "Lukt schudden niet? Tik dan een paar keer op de bol.",
     meer: "Nog harder!",
     klaar: "Hier eten we.",
-    verder: "Naar de boom",
+    verder: "Heerlijk!",
   },
 
   // Meldingen die over het hele scherm verschijnen. Ze komen bij een moment in de app (bij)
-  // of vanaf een tijdstip (tijd, uu:mm). Zet voor elke melding met een tijd een wekker op haar
-  // iPhone op hetzelfde tijdstip, met een neutraal label zoals "Kerstboom".
+  // of vanaf een tijdstip (tijd, uu:mm): dan ziet ze hem de eerstvolgende keer dat ze de app opent.
+  // "vanavond" komt de eerste keer dat ze de app opent na het cadeautje op de kamer.
   meldingen: [
     { id: "aankomst", kop: "Ding dong!", tekst: "Tijd voor glühwein en kerstmarkten!", knop: "Kom maar op", bij: "aankomst", tijd: "12:40" },
-    // viaWekker: deze twee komen via een wekker op haar iPhone die de link opent (zie de uitleg), niet vanzelf in de app
-    { id: "gluhwein", kop: "Even checken...", tekst: "Is het alweer tijd voor glühwein?", knop: "Altijd", tijd: "14:52", viaWekker: true },
-    { id: "liefie", kop: "Psst.", tekst: "Ik hou van jou liefie :)", knop: "Ik ook van jou", tijd: "16:07", viaWekker: true },
-    { id: "vanavond", kop: "Op weg...", tekst: "Ik kan niet wachten op vanavond.", knop: "Ik ook niet", bij: "naarDiner", tijd: "18:12" },
+    { id: "gluhwein", kop: "Even checken...", tekst: "Is het alweer tijd voor glühwein?", knop: "Altijd", tijd: "14:52" },
+    { id: "liefie", kop: "Psst.", tekst: "Ik hou van jou liefie :)", knop: "Ik ook van jou", tijd: "16:07" },
+    { id: "vanavond", kop: "Op weg...", tekst: "Ik kan niet wachten op vanavond.", knop: "Ik ook niet", bij: "naKamerCadeau" },
   ],
-
-  meldingVerder: "Ga verder in je app op het beginscherm.",
 
   welterusten: {
     titel: "Welterusten liefie,",
