@@ -9,7 +9,7 @@
   const body = document.body;
 
   /* ---------------- state ---------------- */
-  const defaults = () => ({ lit: false, intro: false, done: 0, proef: {}, missie: {}, mok: {}, hype: {}, shown: {}, seen: {}, revealed: {}, cadeau: {}, fake: "" });
+  const defaults = () => ({ lit: false, intro: false, done: 0, proef: {}, foto: {}, missie: {}, mok: {}, hype: {}, shown: {}, seen: {}, revealed: {}, cadeau: {}, fake: "" });
   let S = defaults();
   try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -32,7 +32,7 @@
     return f;
   };
   const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-  const KNOP_STANDAARD = {"laatZien": "Laat zien", "weZijnEr": "We zijn er", "tikPakje": "Tik op het pakje.", "eetsmakelijk": "Eetsmakelijk!", "verder": "Verder", "slaapLekker": "Slaap lekker", "opnieuw": "App opnieuw beginnen", "zekerWeten": "Zeker weten? Tik nog een keer", "opPad": "Op pad!", "looproute": "Looproute", "terugHotel": "Terug naar het hotel", "routeHotel": "Route naar het hotel", "binnen": "We zijn binnen", "kiesMuziek": "Kies de muziek", "opReis": "Op reis!", "proost": "Proost!", "klaarDoor": "Klaar, door!", "opKamer": "We zijn op de kamer", "proeflijst": "Proeflijst", "informatie": "Informatie", "eten": "Eten", "drinken": "Drinken", "fotoideeen": "Fotoideeën", "cadeautje": "Cadeautje!", "ingepakt": "Nog ingepakt", "nog": "Nog", "dePiek": "DE PIEK", "lampje": "LAMPJE", "van": "VAN"};
+  const KNOP_STANDAARD = {"laatZien": "Laat zien", "weZijnEr": "We zijn er", "tikPakje": "Tik op het pakje.", "eetsmakelijk": "Eetsmakelijk!", "verder": "Verder", "slaapLekker": "Slaap lekker", "opnieuw": "App opnieuw beginnen", "zekerWeten": "Zeker weten? Tik nog een keer", "opPad": "Op pad!", "looproute": "Looproute", "terugHotel": "Terug naar het hotel", "routeHotel": "Route naar het hotel", "binnen": "We zijn binnen", "kiesMuziek": "Kies de muziek", "opReis": "Op reis!", "proost": "Proost!", "klaarDoor": "Klaar, door!", "opKamer": "We zijn op de kamer", "proeflijst": "Proeflijst", "fotolijst": "Fotolijst", "lijstjes": "Lijstjes", "terug": "Terug", "binnenTel": "binnen", "gemaakt": "gemaakt", "informatie": "Informatie", "eten": "Eten", "drinken": "Drinken", "fotoideeen": "Fotoideeën", "cadeautje": "Cadeautje!", "ingepakt": "Nog ingepakt", "nog": "Nog", "dePiek": "DE PIEK", "lampje": "LAMPJE", "van": "VAN"};
   const T = (k) => ((C.knoppen || {})[k] ?? KNOP_STANDAARD[k] ?? k);
   const imgTag = (f, cls, w, fokus) => `<img class="${cls}" src="${esc(imgUrl(f, w))}"${fokus ? ` style="object-position:${esc(fokus)}"` : ""} alt="" loading="lazy" onerror="this.onerror=null;this.src='${BLANK}'">`;
   const toMin = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
@@ -1354,7 +1354,7 @@
     if (s.info && s.info.length) h += `<h3>${ICON.info}${esc(T("informatie"))}</h3><ul class="info">${s.info.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
     if (s.eten && s.eten.length) h += `<h3>${ICON.fork}${esc(T("eten"))}</h3><div class="grid">${s.eten.map((p, j) => card(s, p, `${s.id}:e${j}`)).join("")}</div>`;
     if (s.drinken && s.drinken.length) h += `<h3>${ICON.cup}${esc(T("drinken"))}</h3><div class="grid">${s.drinken.map((p, j) => card(s, p, `${s.id}:d${j}`)).join("")}</div>`;
-    if (s.fotoideeen && s.fotoideeen.length) h += `<h3>${ICON.cam}${esc(T("fotoideeen"))}</h3><div class="ideas">${s.fotoideeen.map((x, j) => `<div class="idea"><b>${j + 1}</b><span>${esc(x)}</span></div>`).join("")}</div>`;
+    if (s.fotoideeen && s.fotoideeen.length) h += `<h3>${ICON.cam}${esc(T("fotoideeen"))}</h3><div class="ideas">${s.fotoideeen.map((x, j) => { const k = `${s.id}:f${j}`; return `<div class="idea${S.foto[k] ? " on" : ""}" data-foto="${k}"><b>${j + 1}</b><span>${esc(x)}</span><div class="bx">${ICON.check}</div></div>`; }).join("")}</div>`;
     return h;
   }
   const toetjeMarkt = () => (C.stops[N - 1].toetje || {}).markt;
@@ -1434,23 +1434,52 @@
     if (s.lat && !done) startGeo(s);
   }
 
-  function openProef() {
-    let total = 0, got = 0, h = "";
+  // welke markten in de lijstjes komen, en welke nog ingepakt zijn
+  const lijstMarkten = () => {
     const lijst = C.stops.map((s, i) => [s, i]);
     if (toetjeMarkt()) lijst.push([toetjeMarkt(), S.toetje ? -1 : 99]);
-    lijst.forEach(([s, i]) => {
+    return lijst.map(([s, i]) => ({ s, locked: i > S.done || (i === S.done && !S.revealed[s.id]) }));
+  };
+  const fotoItems = (s) => (s.fotoideeen || []).map((x, j) => ({ x, j, k: `${s.id}:f${j}` }));
+  const telProef = () => { let t = 0, g = 0; lijstMarkten().forEach(({ s }) => items(s).forEach(({ k }) => { t++; if (S.proef[k]) g++; })); return [g, t]; };
+  const telFoto = () => { let t = 0, g = 0; lijstMarkten().forEach(({ s }) => fotoItems(s).forEach(({ k }) => { t++; if (S.foto[k]) g++; })); return [g, t]; };
+  const terugKnop = `<button class="btn btn-ghost" data-act="lijstjes">${esc(T("terug"))}</button>`;
+
+  function openLijstjes() {
+    const [pg, pt] = telProef(), [fg, ft] = telFoto();
+    const rij = (act, icon, titel, sub, k) => `<div class="menu-row" data-act="${act}"><div class="mi">${icon}</div><div class="t"><b>${esc(titel)}</b><span>${sub}</span></div><div class="mb"><i style="width:${k * 100}%"></i></div>${ICON.arrow}</div>`;
+    openSheet(`<h2>${esc(T("lijstjes"))}</h2>
+      ${rij("proef", ICON.cup, T("proeflijst"), `${pg} van ${pt} ${esc(T("binnenTel"))}`, pt ? pg / pt : 0)}
+      ${rij("fotolijst", ICON.cam, T("fotolijst"), `${fg} van ${ft} ${esc(T("gemaakt"))}`, ft ? fg / ft : 0)}
+      <div style="height:30px"></div><button class="btn btn-ghost" data-act="maker-reset">${esc(T("opnieuw"))}</button>`, { kleur: "#1d2236" });
+  }
+  function openProef() {
+    const [got, total] = telProef();
+    let h = "";
+    lijstMarkten().forEach(({ s, locked }) => {
       const list = items(s);
       if (!list.length) return;
-      const locked = i > S.done || (i === S.done && !S.revealed[s.id]);
-      total += list.length;
-      list.forEach(({ k }) => { if (S.proef[k]) got++; });
       h += `<h3>${locked ? esc(T("ingepakt")) : esc(s.titel)}</h3>` + list.map(({ p, k }) => {
         if (locked) return `<div class="row-check locked"><div class="th"></div><div class="t">? ? ?</div><div class="bx"></div></div>`;
         return `<div class="row-check${S.proef[k] ? " on" : ""}" data-proef="${k}">${imgTag(p.foto, "th", 200)}<div class="t">${esc(p.naam)}</div><div class="bx">${ICON.check}</div></div>`;
       }).join("");
     });
-    openSheet(`<h2>${esc(T("proeflijst"))}</h2><p class="lead">${got} van ${total} binnen.</p>${h}
-      <div style="height:30px"></div><button class="btn btn-ghost" data-act="maker-reset">${esc(T("opnieuw"))}</button>`, { kleur: "#d7263d" });
+    openSheet(`<h2>${esc(T("proeflijst"))}</h2><p class="lead">${got} van ${total} ${esc(T("binnenTel"))}.</p>${h}
+      <div style="height:24px"></div>${terugKnop}`, { kleur: "#d7263d" });
+  }
+  function openFotolijst() {
+    const [got, total] = telFoto();
+    let h = "";
+    lijstMarkten().forEach(({ s, locked }) => {
+      const list = fotoItems(s);
+      if (!list.length) return;
+      h += `<h3>${locked ? esc(T("ingepakt")) : esc(s.titel)}</h3>` + list.map(({ x, j, k }) => {
+        if (locked) return `<div class="row-check locked"><div class="th"></div><div class="t">? ? ?</div><div class="bx"></div></div>`;
+        return `<div class="row-check${S.foto[k] ? " on" : ""}" data-foto="${k}"><div class="th num">${j + 1}</div><div class="t">${esc(x)}</div><div class="bx">${ICON.check}</div></div>`;
+      }).join("");
+    });
+    openSheet(`<h2>${esc(T("fotolijst"))}</h2><p class="lead">${got} van ${total} ${esc(T("gemaakt"))}.</p>${h}
+      <div style="height:24px"></div>${terugKnop}`, { kleur: "#14894b" });
   }
   function openCredits() {
     openSheet(`<h2>Fotocredits</h2><div class="credits">${C.credits.map(([type, f, a]) => type === "commons"
@@ -1476,12 +1505,25 @@
       S.proef[k] = !S.proef[k]; save();
       pr.classList.toggle("on", S.proef[k]);
       if (S.proef[k]) { chime([1175, 1568], 0.08); const r = pr.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + 30, 40, 0.7); }
+      telLead();
+      return;
+    }
+    const fo = e.target.closest("[data-foto]");
+    if (fo) {
+      const k = fo.dataset.foto;
+      S.foto[k] = !S.foto[k]; save();
+      fo.classList.toggle("on", S.foto[k]);
+      if (S.foto[k]) { shutter(); const r = fo.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + 20, 30, 0.6); }
+      telLead();
       return;
     }
     const act = e.target.closest("[data-act]");
     if (!act) return;
     const a = act.dataset.act;
     if (a === "next") completeStop(sheetStop);
+    if (a === "lijstjes") openLijstjes();
+    if (a === "proef") openProef();
+    if (a === "fotolijst") openFotolijst();
     if (a === "kamerCadeau") { const i = sheetStop; closeSheet(); setTimeout(() => cadeauPage(i), 350); }
     if (a === "opreis") { closeSheet(); setTimeout(opReis, 300); }
     if (a === "go") { S.intro = true; save(); closeSheet(); setTimeout(() => openStop(Math.min(S.done, N - 1)), 450); }
@@ -1554,7 +1596,15 @@
   function stopGeo() { if (geoWatch !== null) { try { navigator.geolocation.clearWatch(geoWatch); } catch (e) {} geoWatch = null; } }
 
   /* ---------------- dock ---------------- */
-  $("#dock").addEventListener("click", (e) => { if (e.target.closest("[data-open]")) openProef(); });
+  try { $("#dockLabel").textContent = T("lijstjes"); } catch (e) {}
+  $("#dock").addEventListener("click", (e) => { if (e.target.closest("[data-open]")) openLijstjes(); });
+  // teller bovenaan een lijst bijwerken na het afvinken
+  function telLead() {
+    const l = $(".lead", sb), h = $("h2", sb);
+    if (!l || !h) return;
+    if (h.textContent === T("proeflijst")) { const [g, t] = telProef(); l.textContent = `${g} van ${t} ${T("binnenTel")}.`; }
+    if (h.textContent === T("fotolijst")) { const [g, t] = telFoto(); l.textContent = `${g} van ${t} ${T("gemaakt")}.`; }
+  }
 
   /* ---------------- tree taps ---------------- */
   const plaagCount = {};
