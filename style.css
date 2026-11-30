@@ -95,11 +95,9 @@ body.is-lit #cam { opacity: 1; transform: none; }
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px;
   background: var(--red); color: #fff; border-radius: 999px; padding: 20px 14px 20px 26px;
   font-family: var(--display); font-size: clamp(16px, 4.8vw, 19px); text-align: left; white-space: nowrap;
-  box-shadow: 0 6px 0 #8f1424, 0 10px 40px rgba(215,38,61,.4);
+  box-shadow: 0 6px 0 #8f1424, 0 0 26px rgba(215,38,61,.55);
   position: relative;
 }
-#toggle::after { content: ""; position: absolute; inset: -6px; border-radius: 999px; pointer-events: none;
-  box-shadow: 0 10px 70px rgba(215,38,61,.75); opacity: 0; animation: breatheGlow 2.8s ease-in-out infinite; will-change: opacity; }
 @keyframes breatheGlow { 50% { opacity: 1; } }
 @keyframes breathe { 50% { box-shadow: 0 6px 0 #8f1424, 0 10px 70px rgba(215,38,61,.7); } }
 .tg-switch { flex: 0 0 auto; width: 66px; height: 36px; border-radius: 999px; background: #8f1424; position: relative; transition: background .4s ease; }
@@ -438,25 +436,50 @@ html.standalone, html.standalone body { background: #2a3d72; }
 @keyframes streamerFall { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(calc(100vh + 300px)) rotate(var(--rot, 120deg)); } }
 @keyframes streamerTwirl { from { transform: scaleX(1) rotate(-6deg); } to { transform: scaleX(-1) rotate(6deg); } }
 
-/* ---------- melding over het hele scherm ---------- */
+/* ---------- melding over het hele scherm: rustige sterrennacht, hoog contrast ---------- */
 #melding { position: absolute; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; text-align: center; color: #fff; padding: calc(var(--sat) + 20px) 28px calc(var(--sab) + 24px); }
-#melding.show { display: flex; animation: melIn .45s cubic-bezier(.3,1.4,.5,1); }
-@keyframes melIn { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
-#melding .mel-bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, #ff4f7a, #c8173f 45%, #4a0619 100%); }
-#melding .mel-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, #ffd56a, rgba(255,213,106,0) 60%); animation: melPulse 1.3s ease-in-out infinite; will-change: opacity; }
-@keyframes melPulse { 0%, 100% { opacity: .1; } 50% { opacity: .55; } }
-#melding .mel-rings { position: absolute; left: 50%; top: 38%; width: 0; height: 0; }
-#melding .mel-rings i { position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; border-radius: 50%; border: 4px solid rgba(255,255,255,.7); animation: melRing 2.1s ease-out infinite; will-change: transform, opacity; }
-#melding .mel-rings i:nth-child(2) { animation-delay: .7s; } #melding .mel-rings i:nth-child(3) { animation-delay: 1.4s; }
-@keyframes melRing { from { transform: scale(.4); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+#melding.show { display: flex; animation: melIn .6s ease-out; }
+@keyframes melIn { from { opacity: 0; } to { opacity: 1; } }
+#melding .mel-bg { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 0%, #1d2f5e 0%, #0c1633 55%, #060b1d 100%); }
+#melding .mel-stars { position: absolute; inset: 0; background: radial-gradient(1.5px 1.5px at 88% 94%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1px 2px at 99% 31%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1px 1px at 14% 47%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 2px at 69% 13%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1px 1px at 93% 27%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1.5px 1px at 98% 49%, rgba(255,248,225,.9) 99%, transparent), radial-gradient(1px 1px at 79% 79%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1px at 0% 0%, rgba(255,248,225,.9) 99%, transparent), radial-gradient(1px 1px at 21% 37%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1px at 23% 88%, rgba(255,248,225,.9) 99%, transparent), radial-gradient(2px 1.5px at 2% 46%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1px at 33% 8%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1.5px 1px at 76% 86%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1.5px 1px at 39% 45%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(2px 1.5px at 23% 61%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1px at 32% 2%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1.5px 2px at 2% 70%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1.5px 2px at 74% 1%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1px at 79% 25%, rgba(255,248,225,.9) 99%, transparent), radial-gradient(1px 2px at 44% 65%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1.5px 2px at 13% 75%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1.5px 1.5px at 4% 55%, rgba(255,248,225,.9) 99%, transparent), radial-gradient(1px 1.5px at 65% 78%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1.5px at 35% 89%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1px 1.5px at 87% 40%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1px at 80% 19%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1.5px 2px at 20% 92%, rgba(255,248,225,.9) 99%, transparent), radial-gradient(1px 2px at 4% 30%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1.5px 1.5px at 58% 83%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1px at 81% 4%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1.5px 1px at 16% 93%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1px 2px at 13% 21%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1.5px 1px at 7% 53%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 2px at 79% 21%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(2px 2px at 88% 93%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(2px 1.5px at 37% 60%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1px at 48% 68%, rgba(255,248,225,.9) 99%, transparent), radial-gradient(2px 1.5px at 23% 11%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1.5px 1.5px at 8% 100%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1.5px at 46% 71%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1.5px 2px at 33% 98%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1.5px 1.5px at 83% 22%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1px 2px at 70% 99%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1.5px 1.5px at 59% 36%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1.5px 1.5px at 35% 82%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(2px 1.5px at 22% 88%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1.5px 1.5px at 66% 18%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1px 1px at 46% 61%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 2px at 21% 78%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(2px 1.5px at 79% 70%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1.5px 1px at 25% 20%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(2px 1px at 28% 97%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1px 1px at 60% 28%, rgba(255,248,225,.9) 99%, transparent), radial-gradient(1px 1px at 14% 40%, rgba(255,248,225,.9) 99%, transparent), radial-gradient(2px 1px at 70% 4%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(2px 1.5px at 48% 84%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1px 1px at 30% 91%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1.5px at 51% 35%, rgba(255,248,225,.7) 99%, transparent), radial-gradient(1px 1.5px at 4% 70%, rgba(255,248,225,.5) 99%, transparent), radial-gradient(1.5px 1px at 37% 69%, rgba(255,248,225,.5) 99%, transparent); animation: melTw 4s ease-in-out infinite alternate; will-change: opacity; }
+@keyframes melTw { from { opacity: .6; } to { opacity: 1; } }
+#melding .mel-rings { position: absolute; left: 50%; top: 42px; width: 0; height: 0; }
+#melding .mel-rings i { position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; border-radius: 50%; border: 2px solid rgba(255,213,106,.45); animation: melRing 3.2s ease-out infinite; will-change: transform, opacity; }
+#melding .mel-rings i:nth-child(2) { animation-delay: 1.6s; }
+@keyframes melRing { from { transform: scale(.6); opacity: .8; } to { transform: scale(2.2); opacity: 0; } }
 #melding .mel-body { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
-#melding .mel-bell { width: 96px; height: 96px; transform-origin: 50% 8%; animation: bell 1s ease-in-out infinite; will-change: transform; margin-bottom: 18px; }
-@keyframes bell { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(18deg); } 30% { transform: rotate(-16deg); } 45% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 75% { transform: rotate(4deg); } }
-#melding .mel-kop { font-family: var(--display); font-size: 20px; color: #ffd56a; margin: 0; }
-#melding .mel-tekst { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 10.5vw, 52px); line-height: 1.05; margin: 0 0 26px; text-shadow: 0 4px 0 rgba(0,0,0,.18); animation: melText 2.6s ease-in-out infinite; }
-@keyframes melText { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+#melding .mel-bell { width: 84px; height: 84px; transform-origin: 50% 8%; animation: bell 2.4s ease-in-out infinite; will-change: transform; margin-bottom: 22px; filter: drop-shadow(0 0 18px rgba(255,213,106,.45)); }
+@keyframes bell { 0%, 60%, 100% { transform: rotate(0); } 10% { transform: rotate(14deg); } 22% { transform: rotate(-12deg); } 34% { transform: rotate(8deg); } 46% { transform: rotate(-4deg); } }
+#melding .mel-kop { font-family: var(--display); font-size: 20px; color: #ffd56a; margin: 0; letter-spacing: .02em; }
+#melding .mel-tekst { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 10.5vw, 50px); line-height: 1.08; margin: 0 0 30px; color: #fffaf0; }
 #melding .mel-knop { width: 100%; max-width: 380px; }
 .spin-mode .gift-spin { transform-origin: 50% 50%; }
 .gift-wrap.opened .spin-ring { opacity: 0; }
 .gift-wrap.spin-mode { margin-top: 34px; }
 .gift-wrap.spin-mode ~ .cadeau-msg { margin-top: 46px; }
+
+/* voorpagina: wapperende vlaggenlijnen die heen en weer zwaaien, weg zodra de lampjes aan zijn */
+#startBunting { position: absolute; left: 0; right: 0; top: calc(var(--sat) + 70px); height: 150px; z-index: 8; pointer-events: none; transition: opacity 1.2s ease; }
+#startBunting .bunting { position: absolute; inset: 0; top: 0; left: -6%; right: -6%; }
+#startBunting .line1, #startBunting .line2 { transform-box: view-box; transform-origin: 200px 0; animation: lineSwing 3.4s ease-in-out infinite alternate; }
+#startBunting .line2 { animation-duration: 4.1s; animation-delay: -1.3s; }
+@keyframes lineSwing { from { transform: rotate(-2.2deg) translateX(-8px); } to { transform: rotate(2.2deg) translateX(8px); } }
+#startBunting .flag { animation-duration: 1.8s; }
+body.is-lit #startBunting { opacity: 0; }
+
+/* sneeuwbol: na de onthulling op dezelfde pagina verder */
+.pg-globe .globe { transition: transform .9s cubic-bezier(.3,1.1,.4,1); }
+.pg-globe.globe-shown .globe { transform: translateY(-14px) scale(.78); }
+.globe-after { display: grid; gap: 12px; width: 100%; max-width: 420px; margin: 0 auto; opacity: 0; transform: translateY(24px); pointer-events: none; transition: opacity .7s ease .5s, transform .8s cubic-bezier(.3,1.2,.4,1) .5s; max-height: 0; }
+.pg-globe.globe-shown .globe-after { opacity: 1; transform: none; pointer-events: auto; max-height: 400px; }
+.globe-after .pg-text { margin: 0 0 4px; }
+#globeText.hide, #globeHint.hide { opacity: 0; max-height: 0; margin: 0; transition: opacity .4s ease, max-height .6s ease; overflow: hidden; }
+#globeTitle { transition: opacity .25s ease; }
+#globeTitle.swap { opacity: 0; }
+
+#giftHint.pop { animation: hintPop .4s cubic-bezier(.3,1.6,.5,1); }
+@keyframes hintPop { from { transform: scale(.7); opacity: .3; } to { transform: none; opacity: 1; } }
+
+/* felicitatie: beter leesbaar */
+.pg-fel .pg-title, .pg-fel .love, .pg-fel .pg-text { text-shadow: 0 2px 14px rgba(60,0,15,.55), 0 1px 2px rgba(60,0,15,.5); }
+.pg-fel .balloon { opacity: .9; }

@@ -79,9 +79,9 @@ window.CONTENT = {
     foto: "charmera.png",
     tekst: "Voor alle leuke foto's vandaag, en alle andere dagen <3",
     flits: true,                       // de camera flitst als hij geland is
-    open: "tik", tikken: 5,            // pas open na 5 keer tikken
+    open: "tik", tikken: 5,            // pas open na 5 keer tikken, het pakje springt steeds wilder
     uitleg: "Tik op het pakje.",
-    reacties: ["Hé! Ik sliep.", "Hihi, dat kietelt.", "Ik ga echt niet zomaar open.", "Nou vooruit. Nog één keer."],
+    nogEens: "Nog een keer!",
   },
 
 
@@ -105,13 +105,10 @@ window.CONTENT = {
     kicker: "De piek",
     titel: "Schud maar.",
     tekst: "Waar eten we vanavond? Schud je telefoon en laat het sneeuwen.",
-    knop: "Klaar om te schudden",
-    schud: "Schudden maar!",
     tik: "Lukt schudden niet? Tik dan een paar keer op de bol.",
     meer: "Nog harder!",
     klaar: "Hier eten we.",
-    onder: "Belgisch Viertel, 18:30",
-    route: "Looproute naar de verrassing",   // gaat naar coördinaten, de naam staat er niet in
+    verder: "Naar de boom",
   },
 
   // Meldingen die over het hele scherm verschijnen. Ze komen bij een moment in de app (bij)
@@ -288,9 +285,6 @@ window.CONTENT = {
         titel: "Nog eentje.",
         tekst: "Voor vanavond.",
         fotos: ["oorbel-l.png", "oorbel-r.png"],
-        open: "draai", rondjes: 3,     // pas open na 3 rondjes met je vinger om het pakje
-        uitleg: "Draai met je vinger rondjes om het pakje.",
-        bijna: "Nog een rondje...",
       },
     },
     {
@@ -300,8 +294,7 @@ window.CONTENT = {
       teaser: "Vanavond eten we hier.",
       plaag: "Helemaal bovenin...",
       tekst: "Diner in het Belgisch Viertel, half zeven. Vanavond proosten we op jou.",
-      // geen adres: de route gaat naar coördinaten op de Brüsseler Platz, zo staat de naam nergens in Google Maps
-      adres: "50.93835,6.93420",
+      adres: "Bar Brio, Brüsseler Straße 68, 50674 Köln",
       lat: 50.93835, lng: 6.93420,
       foto: "kb-brio.jpg",
       fokus: "50% 40%",

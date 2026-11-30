@@ -3,7 +3,7 @@
   "use strict";
   const C = window.CONTENT;
   const N = C.stops.length;
-  const KEY = "kerstboom-v24";
+  const KEY = "kerstboom-v26";
   const NS = "http://www.w3.org/2000/svg";
   const $ = (s, r = document) => r.querySelector(s);
   const body = document.body;
@@ -65,10 +65,6 @@
       <rect x="90" y="78" width="20" height="104" fill="#fbf5ea"/>
       <g class="lid"><rect x="16" y="52" width="168" height="34" rx="8" fill="#c8373d"/><rect x="90" y="52" width="20" height="34" fill="#fbf5ea"/>
       <path d="M100 52c-14-30-48-28-38-6 6 12 38 6 38 6zm0 0c14-30 48-28 38-6-6 12-38 6-38 6z" fill="none" stroke="#fbf5ea" stroke-width="9" stroke-linecap="round"/></g>
-      <g class="face"><g class="eyes"><ellipse cx="62" cy="122" rx="10" ry="12" fill="#fff"/><ellipse cx="138" cy="122" rx="10" ry="12" fill="#fff"/>
-        <circle class="pupil" cx="64" cy="124" r="5" fill="#2a1418"/><circle class="pupil" cx="140" cy="124" r="5" fill="#2a1418"/></g>
-        <path class="mouth" d="M84 150 Q100 162 116 150" fill="none" stroke="#7a1a22" stroke-width="5" stroke-linecap="round"/>
-        <ellipse cx="46" cy="146" rx="9" ry="5" fill="#ff8fa0" opacity=".6"/><ellipse cx="154" cy="146" rx="9" ry="5" fill="#ff8fa0" opacity=".6"/></g>
     </svg>`;
   const CAR = `<svg class="car" viewBox="0 0 84 40"><path d="M6 28 L10 16 Q14 8 26 8 L52 8 Q60 8 66 16 L76 20 Q80 22 80 28 Z" fill="#e04b54"/><path d="M24 12 L48 12 L54 19 L18 19 Z" fill="#cfe3ff" opacity=".85"/><circle cx="22" cy="30" r="7" fill="#1f2433"/><circle cx="62" cy="30" r="7" fill="#1f2433"/><circle cx="22" cy="30" r="3" fill="#9aa6bd"/><circle cx="62" cy="30" r="3" fill="#9aa6bd"/><rect x="74" y="20" width="6" height="4" rx="2" fill="#ffe9a8"/></svg>`;
 
@@ -437,16 +433,17 @@
   function buildTopLights() {
     const t = $("#topLights"), w = vw();
     t.setAttribute("viewBox", `0 0 ${w} 70`);
-    t.innerHTML = '<defs><filter id="tlBlur" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4"/></filter></defs>';
+    const cols0 = ["#fff4cf", "#ffd0da", "#c9f1e8", "#ffe7a3"];
+    t.innerHTML = "<defs>" + cols0.map((c2, j) => `<radialGradient id="tlg${j}"><stop offset="0" stop-color="${c2}" stop-opacity=".95"/><stop offset=".4" stop-color="${c2}" stop-opacity=".45"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient>`).join("") + "</defs>";
     const wire = el("path", { d: `M-10 14 Q${w * 0.25} 52 ${w * 0.5} 18 Q${w * 0.75} 52 ${w + 10} 14`, fill: "none", stroke: "#2c3a52", "stroke-width": 1.5 }, t);
     const total = wire.getTotalLength(), n = Math.max(9, Math.floor(w / 30));
-    const gG = el("g", { filter: "url(#tlBlur)" }, t);
+    const gG = el("g", {}, t);
     const cols = ["#fff4cf", "#ffd0da", "#c9f1e8", "#ffe7a3"];
     topBulbs = [];
     for (let i = 1; i < n; i++) {
       const p = wire.getPointAtLength((total * i) / n);
       const c = cols[i % cols.length];
-      const glow = el("circle", { cx: p.x, cy: p.y + 9, r: 9, fill: c, opacity: 0 }, gG);
+      const glow = el("circle", { cx: p.x, cy: p.y + 9, r: 20, fill: `url(#tlg${i % cols.length})`, opacity: 0 }, gG);
       el("rect", { x: p.x - 2.5, y: p.y - 1, width: 5, height: 5, rx: 1, fill: "#3a465c" }, t);
       const b = el("ellipse", { cx: p.x, cy: p.y + 9, rx: 4.2, ry: 5.6, fill: "#2b3547" }, t);
       topBulbs.push({ b, glow, c });
@@ -785,17 +782,7 @@
   }
   function hidePage() { page.classList.remove("show"); body.classList.remove("page-open"); setTimeout(() => meldingCheck(), 900); }
 
-  function felicitatie() {
-    const f = C.felicitatie;
-    const bcol = ["#ffd23f", "#ff5d8f", "#4fc3f7", "#7ee08a", "#c7a6ff", "#ff9f45", "#ffffff", "#ff4f5e"];
-    const balloons = Array.from({ length: 14 }, (_, j) => {
-      const c = bcol[j % bcol.length], x = 4 + ((j * 37) % 92), s = 0.75 + ((j * 13) % 7) / 10, d = 7 + ((j * 7) % 6), del = -((j * 1.7) % d);
-      return `<div class="balloon" style="left:${x}%;--s:${s};--sway:${(j % 2 ? 1 : -1) * (10 + (j % 4) * 6)}px;animation-duration:${d}s;animation-delay:${del.toFixed(1)}s">
-        <svg viewBox="0 0 60 110"><path d="M30 76 Q26 88 32 96 Q38 104 30 110" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.4"/>
-        <path d="M30 2 C46 2 56 16 56 32 C56 52 40 70 30 74 C20 70 4 52 4 32 C4 16 14 2 30 2Z" fill="${c}"/>
-        <path d="M26 74 L34 74 L32 79 L28 79Z" fill="${c}"/>
-        <ellipse cx="19" cy="20" rx="5" ry="9" fill="#fff" opacity=".45" transform="rotate(-25 19 20)"/></svg></div>`;
-    }).join("");
+  function buntingHtml() {
     // twee wapperende vlaggenlijnen
     const fcol = ["#ffd23f", "#4fc3f7", "#ff5d8f", "#7ee08a", "#ffffff", "#c7a6ff", "#ff9f45"];
     const swag = (y0, sag, n, off, cls) => {
@@ -806,14 +793,21 @@
       }
       return `<g class="${cls}"><path d="M0 ${y0} Q200 ${y0 + 2 * sag} 400 ${y0}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.6"/>${f}</g>`;
     };
-    const bunting = `<div class="bunting" aria-hidden="true"><svg viewBox="0 0 400 140" preserveAspectRatio="none">${swag(6, 46, 11, 0, "line1")}${swag(-4, 86, 13, 1, "line2")}</svg></div>`;
-    // serpentines die naar beneden dwarrelen
-    const streamers = Array.from({ length: 9 }, (_, j) => {
-      const c = fcol[(j * 2) % fcol.length], d = 6 + ((j * 3) % 5), del = -((j * 1.3) % d);
-      return `<div class="streamer" style="left:${(5 + j * 11) % 96}%;--rot:${(j % 2 ? 1 : -1) * (90 + j * 25)}deg;animation-duration:${d}s;animation-delay:${del.toFixed(1)}s"><svg viewBox="0 0 30 120"><path d="M15 0 C30 12 0 24 15 36 C30 48 0 60 15 72 C30 84 0 96 15 108" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/></svg></div>`;
+    return `<div class="bunting" aria-hidden="true"><svg viewBox="0 0 400 140" preserveAspectRatio="none">${swag(6, 46, 11, 0, "line1")}${swag(-4, 86, 13, 1, "line2")}</svg></div>`;
+  }
+  function felicitatie() {
+    const f = C.felicitatie;
+    const bcol = ["#ffd23f", "#ff5d8f", "#4fc3f7", "#7ee08a", "#c7a6ff", "#ff9f45", "#ffffff", "#ff4f5e"];
+    // ballonnen langs de zijkanten, zodat de tekst in het midden vrij blijft
+    const balloons = Array.from({ length: 12 }, (_, j) => {
+      const c = bcol[j % bcol.length], x = j % 2 ? 1 + ((j * 5) % 16) : 80 + ((j * 5) % 16), s = 0.75 + ((j * 13) % 7) / 10, d = 7 + ((j * 7) % 6), del = -((j * 1.7) % d);
+      return `<div class="balloon" style="left:${x}%;--s:${s};--sway:${(j % 2 ? 1 : -1) * (10 + (j % 4) * 6)}px;animation-duration:${d}s;animation-delay:${del.toFixed(1)}s">
+        <svg viewBox="0 0 60 110"><path d="M30 76 Q26 88 32 96 Q38 104 30 110" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.4"/>
+        <path d="M30 2 C46 2 56 16 56 32 C56 52 40 70 30 74 C20 70 4 52 4 32 C4 16 14 2 30 2Z" fill="${c}"/>
+        <path d="M26 74 L34 74 L32 79 L28 79Z" fill="${c}"/>
+        <ellipse cx="19" cy="20" rx="5" ry="9" fill="#fff" opacity=".45" transform="rotate(-25 19 20)"/></svg></div>`;
     }).join("");
-    showPage("pg-fel", `<div class="balloons" aria-hidden="true">${balloons}${streamers}</div>${bunting}<div class="spacer"></div>
-      <p class="pg-kicker in">${esc(C.naam)},</p>
+    showPage("pg-fel", `<div class="balloons" aria-hidden="true">${balloons}</div><div class="spacer"></div>
       <p class="big-age in">${C.leeftijd}</p>
       <h1 class="pg-title in">${esc(f.titel)}</h1>
       <p class="love in">${esc(f.liefde)}</p>
@@ -828,17 +822,19 @@
   const melEl = document.createElement("div");
   melEl.id = "melding"; melEl.setAttribute("role", "alertdialog");
   appEl.appendChild(melEl);
-  let melBusy = false, melRing = 0;
+  let melBusy = false, melRing = 0, lastTouch = -1e9;
+  // onthoud wanneer ze voor het laatst iets aanraakte, zodat een melding nooit door een tik heen komt
+  ["pointerdown", "touchstart"].forEach((ev) => window.addEventListener(ev, () => { lastTouch = performance.now(); }, { passive: true, capture: true }));
   function showMelding(m, after, test) {
     melBusy = true;
-    melEl.innerHTML = `<div class="mel-bg"></div><div class="mel-rings"><i></i><i></i><i></i></div>
-      <div class="mel-body"><svg class="mel-bell" viewBox="0 0 64 64"><path d="M32 6c-10 0-17 8-17 18v10l-5 9h44l-5-9V24c0-10-7-18-17-18z" fill="#ffd56a"/><path d="M26 47a6 6 0 0 0 12 0" fill="#ffd56a"/><circle cx="32" cy="5" r="3" fill="#ffd56a"/><path d="M22 20c1-5 5-8 9-9" stroke="#fff8dc" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    melEl.innerHTML = `<div class="mel-bg"></div><div class="mel-stars"></div>
+      <div class="mel-body"><div class="mel-rings"><i></i><i></i></div><svg class="mel-bell" viewBox="0 0 64 64"><path d="M32 6c-10 0-17 8-17 18v10l-5 9h44l-5-9V24c0-10-7-18-17-18z" fill="#ffd56a"/><path d="M26 47a6 6 0 0 0 12 0" fill="#ffd56a"/><circle cx="32" cy="5" r="3" fill="#ffd56a"/><path d="M22 20c1-5 5-8 9-9" stroke="#fff8dc" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
       <p class="mel-kop">${esc(m.kop || "")}</p><h2 class="mel-tekst">${esc(m.tekst)}</h2>
       <button class="btn btn-gold mel-knop">${esc(m.knop || "Oké!")}</button></div>`;
     void melEl.offsetWidth;
     melEl.classList.add("show");
     let n = 0;
-    const ring = () => { chime([1568, 1976, 2349, 1976], 0.09); if (++n < 4) melRing = setTimeout(ring, 1300); };
+    const ring = () => { chime([1175, 1568, 1976], 0.08); if (++n < 3) melRing = setTimeout(ring, 1800); };
     ring();
     try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {}
     $(".mel-knop", melEl).addEventListener("click", () => {
@@ -854,12 +850,15 @@
   function meldingOpen(ev, after) {
     const m = (C.meldingen || []).find((x) => x.bij === ev && !(S.meld || {})[x.id]);
     if (!m || melBusy) return false;
+    if (body.classList.contains("page-open") || body.classList.contains("sheet-open")) { setTimeout(() => meldingOpen(ev, after), 1500); return true; }
     showMelding(m, after);
     return true;
   }
   // tijdgebonden meldingen: alleen op de dag zelf, en pas als de lampjes aan zijn
   function meldingCheck() {
-    if (melBusy || !S.lit || body.classList.contains("page-open") || body.classList.contains("finale") || document.hidden) return;
+    if (melBusy || !S.lit || document.hidden) return;
+    if (["page-open", "sheet-open", "finale"].some((k2) => body.classList.contains(k2))) return;
+    if (performance.now() - lastTouch < 4000) return;
     if (!isTheDay()) return;
     const now = nowMin();
     const m = (C.meldingen || []).find((x) => x.tijd && !(S.meld || {})[x.id] && now >= toMin(x.tijd) && now < toMin(x.tijd) + 240);
@@ -880,16 +879,21 @@
       <div class="globe in" id="globe" data-pg="globe-tap">
         <div class="globe-dome"><canvas id="globeSnow"></canvas>
           <div class="globe-q">?</div>
-          <div class="globe-name"><span>${esc(s.titel)}</span>${g.onder ? `<small>${esc(g.onder)}</small>` : ""}</div>
+          <div class="globe-name"><span>${esc(s.titel)}</span></div>
           <div class="globe-shine"></div></div>
         <div class="globe-base"><div class="globe-band"></div></div>
       </div>
       <p class="globe-hint in" id="globeHint">${esc(g.tik || "")}</p>
-      <div class="spacer"></div>
-      <div class="actions in" id="globeAct"><button class="btn btn-gold" data-pg="globe-start" data-i="${i}">${esc(g.knop || "Klaar om te schudden")}</button>
-        ${s.adres ? `<a class="btn btn-ghost" href="${mapsUrl(s.adres)}" target="_blank" rel="noopener">${esc(g.route || "Looproute naar de verrassing")}</a>` : ""}</div>`);
+      <div class="globe-after" id="globeAfter">
+        <p class="pg-text">${esc(s.tekst || "")}</p>
+        ${s.adres ? `<a class="btn btn-cream" href="${mapsUrl(s.adres)}" target="_blank" rel="noopener">${ICON.walk}<span>${esc(T("looproute"))}</span></a>` : ""}
+        <button class="btn btn-gold" data-pg="globe-done" data-i="${i}">${esc(g.verder || "Naar de boom")}</button>
+      </div>
+      <div class="spacer"></div>`);
     page.dataset.globe = i;
     startGlobe(i);
+    // bewegingssensor meteen vragen: dit gebeurt nog binnen de tik op de piek (iOS eist dat)
+    if (globeRun) globeRun.enable();
   }
   function startGlobe(i) {
     if (globeRun) globeRun.stop();
@@ -909,7 +913,7 @@
       energy = Math.min(100, energy + power);
       flakes.forEach((f) => { f.vx += (Math.random() - 0.5) * power * 0.9; f.vy -= Math.random() * power * 0.9; });
       globe.classList.remove("wobble"); void globe.offsetWidth; globe.classList.add("wobble");
-      $("#globeHint").textContent = energy < 100 ? `${C.sneeuwbol?.meer || "Harder!"} ` : "";
+      $("#globeHint").textContent = energy < 100 ? (C.sneeuwbol?.meer || "Harder!") : "";
       $("#globe").style.setProperty("--p", energy / 100);
       if (energy >= 100) finish();
     }
@@ -918,11 +922,11 @@
       chime([784, 988, 1175, 1568], 0.12);
       setTimeout(() => {
         globe.classList.add("revealed");
-        $("#globeTitle").textContent = C.sneeuwbol?.klaar || "Hier eten we.";
-        $("#globeText").textContent = "";
-        $("#globeHint").textContent = "";
-        party(3); sideCannons();
-        $("#globeAct").innerHTML = `<button class="btn btn-gold" data-pg="globe-done" data-i="${i}">${esc(T("laatZien"))}</button>`;
+        S.globeDone = true; S.revealed[C.stops[i].id] = true; save();
+        const tt = $("#globeTitle"); tt.classList.add("swap"); setTimeout(() => { tt.textContent = C.sneeuwbol?.klaar || "Hier eten we."; tt.classList.remove("swap"); }, 250);
+        $("#globeText").classList.add("hide"); $("#globeHint").classList.add("hide");
+        page.classList.add("globe-shown");
+        const r = globe.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height * 0.4, 140, 1.1);
       }, 1600);
     }
     function step() {
@@ -1014,15 +1018,13 @@
     const c = gift.c, need = c.open === "tik" ? c.tikken || 5 : 1;
     if (c.open === "draai") { bubble(c.uitleg || ""); wiggle(0.6); return; }
     gift.taps++;
-    if (gift.taps >= need) { hop(true); setTimeout(() => openGift(), 380); return; }
+    if (gift.taps >= need) { hop(true); setTimeout(() => openGift(), need > 1 ? 380 : 120); return; }
     const w = wrapEl();
     w.classList.add("awake");
-    const lines = c.reacties || [];
-    bubble(lines[(gift.taps - 1) % Math.max(1, lines.length)] || "");
+    const h = $("#giftHint");
+    if (h) { h.textContent = c.nogEens || "Nog een keer!"; h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop"); }
     hop(false);
     tone(523 + gift.taps * 90, 0.07);
-    const r = w.getBoundingClientRect();
-    confetti(r.left + r.width / 2, r.top + r.height * 0.45, 10 + gift.taps * 6, 0.6);
   }
   function bubble(txt) {
     const b = $(".gift-bubble", page);
@@ -1034,16 +1036,18 @@
   function hop(big) {
     const s = $(".gift-spin", page);
     if (!s || !s.animate) return;
-    const h = big ? 120 : 50 + gift.taps * 16, rot = (Math.random() < 0.5 ? -1 : 1) * (8 + gift.taps * 4);
+    // elke tik springt het pakje hoger, draait het meer en plet het harder: steeds energieker
+    const n = big ? Math.max(gift.taps, 5) : gift.taps, dir = n % 2 ? 1 : -1;
+    const h = 36 + n * 26, rot = dir * (6 + n * 9), sq = Math.min(0.32, 0.12 + n * 0.04);
+    const spin = n >= 4 ? dir * 360 : 0;
     s.animate([
       { transform: "translateY(0) scale(1,1) rotate(0deg)" },
-      { transform: "translateY(4px) scale(1.18,.8) rotate(0deg)", offset: 0.14 },
-      { transform: `translateY(-${h}px) scale(.92,1.1) rotate(${rot}deg)`, offset: 0.48 },
-      { transform: "translateY(0) scale(1.14,.84) rotate(0deg)", offset: 0.8 },
-      { transform: "translateY(0) scale(1,1) rotate(0deg)" },
-    ], { duration: big ? 520 : 620, easing: "cubic-bezier(.3,.7,.4,1)" });
-    const face = $(".box .face", page);
-    if (face) { face.classList.remove("blink"); void face.getBBox(); face.classList.add("blink"); }
+      { transform: `translateY(6px) scale(${1 + sq},${1 - sq}) rotate(0deg)`, offset: 0.14 },
+      { transform: `translateY(-${h}px) scale(${1 - sq * 0.4},${1 + sq * 0.5}) rotate(${rot + spin / 2}deg)`, offset: 0.46 },
+      { transform: `translateY(-${h * 0.85}px) scale(1,1) rotate(${rot + spin}deg)`, offset: 0.56 },
+      { transform: `translateY(0) scale(${1 + sq},${1 - sq}) rotate(${spin}deg)`, offset: 0.82 },
+      { transform: `translateY(0) scale(1,1) rotate(${spin}deg)` },
+    ], { duration: Math.max(420, 640 - n * 30), easing: "cubic-bezier(.3,.7,.4,1)" });
   }
   function wiggle(k) {
     const s = $(".gift-spin", page);
@@ -1263,16 +1267,10 @@
     if (!t) return;
     const k = t.dataset.pg, i = +t.dataset.i;
     if (k === "fel") { if (C.startCadeau && !S.startCadeau) { cadeauPage(-1); } else { hidePage(); body.classList.add("is-tree"); setTimeout(openUitleg, 500); } }
-    if (k === "globe-start") {
-      if (globeRun) { globeRun.enable(); globeRun.kick(4); }
-      const g = C.sneeuwbol || {};
-      $("#globeAct").innerHTML = "";
-      $("#globeHint").textContent = g.schud || "Schudden maar!";
-    }
     if (k === "globe-tap") { if (globeRun) globeRun.kick(9); }
-    if (k === "globe-done") { if (globeRun) globeRun.stop(); S.globeDone = true; S.revealed[C.stops[i].id] = true; save(); hidePage(); setTimeout(() => openStop(i), 250); }
+    if (k === "globe-done") { if (globeRun) globeRun.stop(); S.globeDone = true; S.revealed[C.stops[i].id] = true; save(); page.classList.remove("globe-shown"); hidePage(); }
     if (k === "reveal") { S.revealed[C.stops[i].id] = true; save(); hidePage(); setTimeout(() => openStop(i), 250); }
-    if (k === "reis") { hidePage(); advance(0); }
+    if (k === "reis") { hidePage(); advance(0); setTimeout(() => meldingOpen("aankomst"), 3200); }
     if (k === "box") giftTap();
     if (k === "cadeau-door") {
       if (i === -2) { hidePage(); }
@@ -1298,7 +1296,7 @@
     body.classList.add("sheet-open");
     if (focus !== null) focusOn(focus); else unfocus();
   }
-  function closeSheet() { body.classList.remove("sheet-open"); unfocus(); stopGeo(); sheetStop = null; setTimeout(() => { if (!body.classList.contains("sheet-open")) resetDrift(); }, 600); }
+  function closeSheet() { setTimeout(() => meldingCheck(), 1200); body.classList.remove("sheet-open"); unfocus(); stopGeo(); sheetStop = null; setTimeout(() => { if (!body.classList.contains("sheet-open")) resetDrift(); }, 600); }
   $(".sh-close").addEventListener("click", closeSheet);
   $("#scrim").addEventListener("click", closeSheet);
 
@@ -1534,7 +1532,7 @@
     if (longFired) { longFired = false; return; }
     const i = +g.dataset.i, s = C.stops[i];
     if (i <= S.done) {
-      if (i === S.done && s.soort !== "start" && !S.revealed[s.id]) { if (i === 1 && meldingOpen("aankomst", () => reveal(i))) return; reveal(i); }
+      if (i === S.done && s.soort !== "start" && !S.revealed[s.id]) reveal(i);
       else openStop(i);
       return;
     }
@@ -1571,6 +1569,7 @@
   });
 
   /* ---------------- boot ---------------- */
+  const startB = document.createElement("div"); startB.id = "startBunting"; startB.innerHTML = buntingHtml(); appEl.appendChild(startB);
   layoutCam(); buildTree(); buildTopLights(); buildScenery(); sizeCanvases(); requestAnimationFrame(loop); render();
   // past de schermmaat zich later nog aan (iPhone, draaien, lettertypes), dan schuift alles als één geheel mee
   if (window.ResizeObserver) { let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(sizeLights, 60); }).observe($("#stage")); }
