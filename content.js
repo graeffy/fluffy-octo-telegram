@@ -113,12 +113,11 @@ window.CONTENT = {
 
   // Meldingen die over het hele scherm verschijnen. Ze komen bij een moment in de app (bij)
   // of vanaf een tijdstip (tijd, uu:mm): dan ziet ze hem de eerstvolgende keer dat ze de app opent.
-  // "vanavond" komt de eerste keer dat ze de app opent na het cadeautje op de kamer.
   meldingen: [
     { id: "aankomst", kop: "Ding dong!", tekst: "Tijd voor glühwein en kerstmarkten!", knop: "Kom maar op", bij: "aankomst", tijd: "12:40" },
     { id: "gluhwein", kop: "Even checken...", tekst: "Is het alweer tijd voor glühwein?", knop: "Altijd", tijd: "14:52" },
     { id: "liefie", kop: "Psst.", tekst: "Ik hou van jou liefie :)", knop: "Ik ook van jou", tijd: "16:07" },
-    { id: "vanavond", kop: "Op weg...", tekst: "Ik kan niet wachten op vanavond.", knop: "Ik ook niet", bij: "naKamerCadeau" },
+    { id: "vanavond", kop: "Op weg...", tekst: "Ik kan niet wachten op vanavond.", knop: "Ik ook niet", tijd: "18:00" },
   ],
 
   welterusten: {

@@ -3,7 +3,7 @@
   "use strict";
   const C = window.CONTENT;
   const N = C.stops.length;
-  const KEY = "kerstboom-v28";
+  const KEY = "kerstboom-v29";
   const NS = "http://www.w3.org/2000/svg";
   const $ = (s, r = document) => r.querySelector(s);
   const body = document.body;
@@ -1127,7 +1127,7 @@
     setTimeout(() => $(".cadeau-msg", page).classList.add("show"), wacht + (c.flits ? 450 : 0));
     const r = box.getBoundingClientRect();
     confetti(r.left + r.width / 2, r.top + r.height * 0.3, 160, 1.2); chime([784, 988, 1175, 1568, 1976], 0.08);
-    if (i >= 0) { S.cadeau[C.stops[i].id] = true; S.vanavondWacht = true; save(); }
+    if (i >= 0) { S.cadeau[C.stops[i].id] = true; save(); }
     $("#cadeauAct").innerHTML = "";
     setTimeout(() => { $("#cadeauAct").innerHTML = `<button class="btn btn-gold" data-pg="cadeau-door" data-i="${i}">${i === -1 ? esc(T("verder")) : i === -2 ? esc(C.eindCadeau.knop || "Sluiten") : "Door!"}</button>`; }, (wacht ? wacht + 100 : 0) + (c.flits ? 500 : 0));
   }
