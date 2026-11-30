@@ -3,7 +3,7 @@
   "use strict";
   const C = window.CONTENT;
   const N = C.stops.length;
-  const KEY = "kerstboom-v29";
+  const KEY = "kerstboom-v30";
   const NS = "http://www.w3.org/2000/svg";
   const $ = (s, r = document) => r.querySelector(s);
   const body = document.body;
