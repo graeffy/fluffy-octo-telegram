@@ -22,28 +22,28 @@ window.CONTENT = {
 
   felicitatie: {
     titel: "Gefeliciteerd!",
-    liefde: "Ik hou van jou.",
-    tekst: "Vandaag is helemaal van jou. Keulen, kerstmarkten, eten, drinken en vast nog een verrassing. De lampjes staan aan, dus we gaan.",
-    knop: "Verder",
+    liefde: "Ik hou van jou.<3",
+    tekst: "We gaan er een mega leuke dag van maken vol gezelligheid, kerstsfeer, heeul veel lekker eten, drinken en gezelligheid",
+    knop: "Laten we gaan!",
   },
 
   uitleg: {
-    titel: "Dit is je dag",
-    tekst: "Elke bal is een stop, de slinger is ons pad. Een bal gaat pas open als het zover is, en zodra we verder gaan, gaat er een stukje van de slinger branden. De ster bovenin is voor vanavond.",
+    titel: "Dit is het plan.",
+    tekst: "Elke bal is een stop, de slinger is het pad. Ëën bal gaat pas open zodra we verder gaan en de slinger verlicht is. De piek is voor vanavond.",
   },
 
   // ---------- Knoppen en kopjes ----------
   // Alle vaste teksten op knoppen en boven blokken. Pas gerust aan.
   knoppen: {
     laatZien: "Laat zien",
-    weZijnEr: "We zijn er",
+    weZijnEr: "Aangekomen",
     tikPakje: "Tik op het pakje.",
     eetsmakelijk: "Eetsmakelijk!",
     verder: "Verder",
     slaapLekker: "Slaap lekker",
     opnieuw: "App opnieuw beginnen",
     zekerWeten: "Zeker weten? Tik nog een keer",
-    opPad: "Op pad!",
+    opPad: "Daar gaan we!",
     looproute: "Looproute",
     terugHotel: "Terug naar het hotel",
     routeHotel: "Route naar het hotel",
@@ -87,15 +87,15 @@ window.CONTENT = {
 
   opReis: {
     titel: "Riemen vast.",
-    tekst: "Drie uur rijden. Keulen, we komen eraan.",
-    route: { naam: "Rijroute naar de parkeergarage", adres: "Tiefgarage Schildergasse, Cäcilienstraße 32, 50667 Köln" },
+    tekst: "Drie uur rijden. Op naar Keulen!",
+    route: { naam: "Route naar de parkeergarage", adres: "Tiefgarage Schildergasse, Cäcilienstraße 32, 50667 Köln" },
   },
 
   plagen: [
     "Niet spieken.",
     "Nope, nog dicht.",
-    "Eerst de vorige, ongeduldig mens.",
-    "Schudden mag. Openen nog niet.",
+    "Eerst de vorige!",
+    "Nieuwsgierig??",
     "Goed geprobeerd.",
     "Die is voor straks.",
   ],
@@ -103,20 +103,20 @@ window.CONTENT = {
   // Sneeuwbol bij de piek: eerst schudden, dan zie je waar we eten
   sneeuwbol: {
     kicker: "De piek",
-    titel: "Schud maar.",
-    tekst: "Waar eten we vanavond? Schud je telefoon en laat het sneeuwen.",
-    tik: "Lukt schudden niet? Tik dan een paar keer op de bol.",
+    titel: "Schudden maar.",
+    tekst: "Schud je telefoon en laat het sneeuwen.",
+    tik: "",
     meer: "Nog harder!",
-    klaar: "Hier eten we.",
+    klaar: "Hier gaan we eten.",
     verder: "Heerlijk!",
   },
 
   // Meldingen die over het hele scherm verschijnen. Ze komen bij een moment in de app (bij)
   // of vanaf een tijdstip (tijd, uu:mm): dan ziet ze hem de eerstvolgende keer dat ze de app opent.
   meldingen: [
-    { id: "aankomst", kop: "Ding dong!", tekst: "Tijd voor glühwein en kerstmarkten!", knop: "Kom maar op", bij: "aankomst", tijd: "12:40" },
-    { id: "gluhwein", kop: "Even checken...", tekst: "Is het alweer tijd voor glühwein?", knop: "Altijd", tijd: "14:52" },
-    { id: "liefie", kop: "Psst.", tekst: "Ik hou van jou liefie :)", knop: "Ik ook van jou", tijd: "16:07" },
+    { id: "aankomst", kop: "Het is zover!", tekst: "Tijd voor glühwein en kerstmarkten!", knop: "Yeah!", bij: "aankomst", tijd: "11:30" },
+    { id: "gluhwein", kop: "Even checken...", tekst: "Is het alweer tijd voor glühwein?", knop: "Altijd", tijd: "14:00" },
+    { id: "liefie", kop: "Psst.", tekst: "Ik hou van jou liefie :)", knop: "Ik ook van jou", tijd: "16:00" },
     { id: "vanavond", kop: "Op weg...", tekst: "Ik kan niet wachten op vanavond.", knop: "Ik ook niet", tijd: "18:00" },
   ],
 
@@ -130,13 +130,13 @@ window.CONTENT = {
       id: "thuis",
       soort: "start",
       titel: "Op pad!",
-      tekst: "Muziek aan, riemen vast. Keulen wacht.",
+      tekst: "Muziek aan, riemen vast. Laten we gaan!",
       kleur: "#e8b100",
     },
     {
       id: "engel",
       titel: "Markt der Engel",
-      teaser: "Eerste stop. Auto staat, we lopen.",
+      teaser: "Eerste stop. Auto staat, laten we lopen!",
       plaag: "Iets met vleugels.",
       tekst: "De auto staat in de Tiefgarage Schildergasse, de eerste markt ligt om de hoek. Duizenden sterretjes in de bomen en engelen die rondlopen.",
       adres: "Neumarkt, 50667 Köln",
@@ -148,8 +148,8 @@ window.CONTENT = {
         "De oudste kerstmarkt van Keulen.",
         "Honderden sterretjes hangen in de bomen boven de kraampjes.",
         "Engelen in witte gewaden lopen rond en delen kleine cadeautjes uit.",
-        "Er is een cocktailbar met warme cocktails.",
-        "Dinsdag open van 11:00 tot 21:00.",
+        "Er is een cocktailbar met bijzondere warme cocktails.",
+        "Er zijn hier regelmatig bijzondere sprookjesfiguren en steltlopers te zien.",
       ],
       eten: [
         { naam: "Zimtschnecken met dulce de leche", foto: "zimtschnecke.jpg" },
@@ -159,31 +159,30 @@ window.CONTENT = {
         { naam: "Heiße Schokolade met slagroom", foto: "kb-kakao.jpg" },
       ],
       fotoideeen: [
-        "Samen onder de sterrenhemel, allebei omhoog kijken alsof je net een vallende ster ziet.",
+         "Maak samen een foto onder de honderden verlichte sterren.",
         "Een selfie met een echte engel op de achtergrond.",
         "Proosten met de allereerste mokken van de dag.",
+         "Maak een foto terwijl wij tussen de verlichte kraampjes lopen.",
+        "Maak een close-up van een mooi versierd kerstkraampje."
       ],
     },
     {
       id: "dom",
       titel: "Weihnachtsmarkt am Dom",
       teaser: "Lunchtijd onder de Dom.",
-      plaag: "Groot. Heel groot. Gotisch groot.",
-      tekst: "De beroemdste van allemaal, pal onder de Dom. Hier wordt geluncht, en er is genoeg om uit te kiezen.",
+      plaag: "Groot. Heel groot.",
+      tekst: "De beroemdste van allemaal, pal onder de Dom. Hier gaan we op zoek naar lunch. Dat moet wel lukken denk ik.",
       adres: "Roncalliplatz, 50667 Köln",
       lat: 50.9406, lng: 6.9578,
       foto: "kb-dom.jpg",
       fokus: "45% 62%",
       kleur: "#d7263d",
       info: [
-        "Ligt op de Roncalliplatz, direct voor de Dom, met meer dan 140 kraampjes.",
-        "In het midden staat een kerstboom van 25 meter.",
-        "Onder de boom staat een lichtertent met meer dan 70.000 lampjes.",
-        "Op het podium zijn elke dag gratis optredens, soms met een heel orkest.",
-        "Smokey's (kraam 18) doet broodjes van het vuur: Feuerkrakauer, varkensnek, kalkoen en pulled beef.",
-        "Bij de kraampjes hangen glazen kerstballen, beschilderd met de Grinch en sneeuwpoppen.",
+        "Een enorme kerstboom van ongeveer 25 meter hoog staat midden op de markt.",
+        "Boven de markt hangt een lichtdak met duizenden lampjes.",
+        "Je vindt hier ongeveer 140 kraampjes met eten, drinken en handgemaakte producten.",
+        "Er worden regelmatig live muziekoptredens georganiseerd.",
         "De Dom zelf in: 12 euro, studenten 6 euro.",
-        "Dinsdag open van 11:00 tot 21:00.",
       ],
       eten: [
         { naam: "Broodje Schweinshaxe met zuurkool", foto: "haxe.jpg" },
@@ -198,10 +197,11 @@ window.CONTENT = {
         { naam: "De eerste glühwein, in de Dommok", foto: "kb-gluehwein.jpg" },
       ],
       fotoideeen: [
-        "De hele Dom op één selfie, torens incluis. Lukt alleen als je allebei bijna plat ligt.",
-        "Een kus onder de grote maretak.",
-        "Samen onder de grote kerstboom, van onderaf gefotografeerd.",
-        "Samen in het grote lichtjeshart.",
+        "Maak samen een foto met de Dom op de achtergrond.",
+        "Maak een foto recht onder het enorme verlichte lichtdak.",
+        "Maak een foto waarbij de grote kerstboom volledig in beeld staat.",
+        "Maak een romantische foto tussen de verlichte kraampjes.",
+        "Maak een foto met een typisch Duits kerstmarktgerecht."
       ],
     },
     {
@@ -221,8 +221,9 @@ window.CONTENT = {
         "Op de Heumarkt ligt een ijsbaan van meer dan 100 meter, met Eisstockschießen.",
         "Blauwe Heinzelhutjes en een straatje vol ambachtslieden.",
         "Er staat ook een reuzenrad, een rondje kost 3,50 per persoon.",
-        "Het Kölschglas met kabouter mag je houden voor het statiegeld, en er is een jubileummok met kabouters te koop. Bij de kraampjes hangen kleine kabouters op ski's, als hanger voor de boom thuis.",
-        "Dinsdag open van 11:00 tot 22:00.",
+        "Er is een jubileummok met kabouters te koop bij de Glühwijn. Bij de kraampjes hangen kleine kabouters op ski's, als hanger voor de boom thuis.",
+         "Verspreid over de markt vind je allerlei kleine Heinzelmännchen-figuurtjes.",
+        "De verschillende straatjes hebben elk hun eigen thema."
       ],
       eten: [
         { naam: "Caciocavallo: gesmolten kaas op brood, met truffelpesto", foto: "caciocavallo.jpg" },
@@ -241,10 +242,11 @@ window.CONTENT = {
         { naam: "Kölsch in het kabouterglas", foto: "koelsch.jpg" },
         { naam: "Bosbessenglühwein", foto: "gnomemok.jpg" },
       ],
-      fotoideeen: [
-        "Op de ijsbaan, midden in een glijpartij.",
-        "Voor een blauw Heinzelhutje, allebei met je beste kaboutergezicht.",
+      fotoideeen: 
+        "Voor een blauw Heinzelhutje",
         "Close up van de kaas die van je Caciocavallo broodje afdruipt.",
+         "Maak samen een foto met Glühwein tussen de houten huisjes.",
+        "Maak een overzichtsfoto van de verlichte ijsbaan op de Heumarkt."
       ],
     },
     {
@@ -259,11 +261,12 @@ window.CONTENT = {
       fokus: "80% 55%",
       kleur: "#ff6a13",
       info: [
-        "Ligt aan de Rijn, direct naast het Chocolademuseum.",
-        "Ongeveer 70 kraampjes onder witte zeiltenten.",
-        "Het reuzenrad is bijna 50 meter hoog, met uitzicht op de Dom en de Rijn.",
-        "Maritiem thema, met 'zeelieden' achter de kraampjes.",
-        "Dinsdag open van 11:00 tot 21:00.",
+           "Deze kerstmarkt ligt direct aan de Rijn, naast het Schokoladenmuseum.",
+           "De markt heeft een maritiem thema dat past bij de historische haven.",
+           "Er staan ongeveer 70 houten kraampjes.",
+           "Er is een reuzenrad van maar liefst 50 meter hoog.",
+           "Probeer eens de bijzondere chocoladebraadworst.",
+           "Naast Glühwein kun je hier ook Glühbier en Feuerzangenbowle drinken."
       ],
       eten: [
         { naam: "Truffelchips met parmezaan", foto: "truffelchips.jpg" },
@@ -273,17 +276,18 @@ window.CONTENT = {
         { naam: "Glühbier", foto: "kb-gluehbier.jpg" },
       ],
       fotoideeen: [
-        "Bovenin het reuzenrad, met de Dom erachter.",
-        "Voor de witte zeiltenten met de Rijn op de achtergrond.",
-        "Samen voor het Chocolademuseum, alsof je er ingesloten bent geweest.",
+        "Maak een foto met het verlichte reuzenrad op de achtergrond.",
+        "Maak samen een foto aan de Rijn met de lichtjes van de stad.",
+        "Maak een foto van de bijzondere chocoladebraadworst.",
+        "Maak een overzichtsfoto van de markt met de maritieme decoraties."
       ],
     },
     {
       id: "opfrissen",
       titel: "Even naar het hotel",
-      teaser: "Even pauze.",
+      teaser: "Een kleine pauze.",
       plaag: "Schoenen uit, straks weer aan.",
-      tekst: "Tassen uit de auto, inchecken, schoenen uit, opfrissen. Vanavond wordt het mooi.",
+      tekst: "Tassen uit de auto, inchecken en even opfrissen. Straks nog lekker op pad! :)",
       adres: "Motel One Köln-Neumarkt, Cäcilienstraße 32, 50667 Köln",
       lat: 50.936, lng: 6.951,
       foto: "kb-hotel.jpg",
@@ -292,8 +296,8 @@ window.CONTENT = {
       // Cadeau zodra jullie op de kamer zijn (knop "We zijn op de kamer")
       cadeau: {
         moment: "aankomst",
-        titel: "Nog eentje.",
-        tekst: "Voor vanavond.",
+        titel: "Nog eent klein cadeautje dan...",
+        tekst: "Voor vanavond! :)",
         fotos: ["oorbel-l.png", "oorbel-r.png"],
       },
     },
@@ -301,27 +305,35 @@ window.CONTENT = {
       id: "diner",
       soort: "piek",
       titel: "Bar Brio",
-      teaser: "Vanavond eten we hier.",
+      teaser: "Vanavond gaan we hier eten.",
       plaag: "Helemaal bovenin...",
-      tekst: "Diner in het Belgisch Viertel, half zeven. Vanavond proosten we op jou.",
+      tekst: "Diner in het Belgisch Viertel, half zeven. Daar proosten we op jou.",
       adres: "Bar Brio, Brüsseler Straße 68, 50674 Köln",
       lat: 50.93835, lng: 6.93420,
       foto: "kb-brio.jpg",
       fokus: "50% 40%",
       kleur: "#f2b705",
       info: [
-        "Restaurant aan de Brüsseler Platz in het Belgisch Viertel.",
-        "Opgenomen in de Michelingids, met een levendige sfeer.",
-        "Gereserveerd om 18:30.",
+         "Gereserveerd om 18:30.",
+        "Bar Brio staat bekend om moderne, creatieve gerechten met seizoensproducten.",
+        "Het restaurant werkt 's avonds met kleine tapasachtige gerechtjes om samen te delen.",
+        "De aardappel-kruidenkroketjes met frisse citroen-aioli zijn een echte aanrader.",
+        "De Cacio e Pepe op krokant zuurdesembrood is een bijzondere variant op de Italiaanse klassieker.",
+        "Ook de oesters en creatieve visgerechtjes krijgen veel lof.",
+        "De keuken combineert verrassende smaken, zoals paddenstoelen met zeewier en sesam.",
       ],
       fotoideeen: [
         "Proostfoto met het eerste glas.",
+          "Maak een mooie date-night foto samen aan tafel, met de sfeervolle verlichting op de achtergrond.",
+        "Maak een close-up van alle kleine gerechtjes die jullie samen bestellen.",
+         "Maak een foto van elkaar terwijl jullie een hapje proeven.",
+         "Maak een mooie portretfoto tegenover elkaar aan het tafeltje."
       ],
       proost: { titel: "Proost op 22.", tekst: "Alle lampjes branden. De ster ook." },
       // Na het diner: toetje op Heavenue, of meteen naar de kamer
       toetje: {
         knopToetje: "Nog zin in een toetje?",
-        knopKamer: "Verzadigd terug naar de kamer :)",
+        knopKamer: "Verzadigd terug naar de kamer!",
         markt: {
           id: "heavenue",
           titel: "Heavenue",
@@ -332,11 +344,11 @@ window.CONTENT = {
       fokus: "40% 50%",
           kleur: "#ff3d9a",
           info: [
-            "Kleurrijke kerstmarkt op de Friesenplatz.",
-            "Een XXL glühweinpaleis waar je binnen en buiten kunt zitten.",
-            "Een fontein van 10 meter met waterstralen en een draaiende kerstboom.",
-            "Podium met optredens.",
-            "Dinsdag open van 14:00 tot 22:00.",
+            "Dit is dé queer kerstmarkt van Keulen: iedereen is welkom!",
+              "De markt heeft opvallende pastelroze, paarse en kleurrijke kraampjes.",
+           "Er staat een gigantisch XXL-Glühweinhaus waar je binnen en buiten kunt borrelen.",
+           "Er is een fontein van ongeveer 10 meter lang met bijzondere waterfonteinen.",
+           "Midden op de markt staat een draaiende kerstboom.",
           ],
           eten: [
             { naam: "Croffle met pistache", foto: "kb-croffle.jpg" },
@@ -345,14 +357,16 @@ window.CONTENT = {
             { naam: "Hot Pornstar Martini", foto: "kb-pornstar.jpg" },
           ],
           fotoideeen: [
-            "Bij de fontein, in je beste kerstpose. Hoe fouter, hoe beter.",
-            "Onder de draaiende kerstboom, net op het juiste moment.",
+             "Maak samen een kleurrijke foto tussen de roze en paarse kerstkraampjes.",
+           "Maak een selfie bij de fontein met de waterstralen op de achtergrond.",
+           "Maak een foto onder de draaiende kerstboom.",
+            "Maak een spontane foto met alle kleurrijke lichtjes op de achtergrond.",
           ],
         },
       },
       kamer: {
         titel: "Op naar de kamer.",
-        tekst: "Wat een dag. Nog even lopen.",
+        tekst: "Nog even lopen.",
         adres: "Motel One Köln-Neumarkt, Cäcilienstraße 32, 50667 Köln",
         lat: 50.936, lng: 6.951,
         straal: 120,
